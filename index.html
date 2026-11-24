@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- every path resolves from the site root, so /projects/gradient-atlas still finds css/ and assets/ -->
+<base href="/">
+<title>Chandrima Das · ML, Computer Vision & Signal Processing</title>
+<meta name="description" content="Chandrima Das: M.Tech student in Robotics & AI at IIT Guwahati and Junior Data Scientist. Projects in machine learning, signal processing, RAG and CAD analysis.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-view="home">
+
+<div id="loader" aria-hidden="true">
+  <div class="ld-grid"></div>
+  <span class="ld-corner tl"></span><span class="ld-corner tr"></span><span class="ld-corner bl"></span><span class="ld-corner br"></span>
+  <div class="ld-box">
+    <div class="ld-log" id="ldLog"></div>
+    <div class="ld-name"><span id="ldA"></span><span id="ldB" class="das"></span></div>
+    <div class="ld-bar"><i id="ldFill"></i></div>
+    <div class="ld-meta"><span id="ldStat">booting</span><span id="ldPct">000%</span></div>
+  </div>
+</div>
+<!-- Custom cursor, page-transition curtain, and the 3D background canvas -->
+<!-- cursor: dot + trailing ring; corner brackets over links, and a label tag over projects -->
+<div id="cursor" aria-hidden="true"><div class="c-dot"></div><div class="c-ring"><div class="c-box"><i></i><i></i><i></i><i></i></div><span class="c-tag"><b></b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg></span></div></div>
+<div id="curtain" aria-hidden="true"><span></span></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<!-- Peek: hovering a project card opens it in this box in the middle of the screen (filled in by js/main.js) -->
+<div id="peek" aria-hidden="true">
+  <div class="pk-box" id="pkBox">
+    <!-- the two halves swap with depth: point at one and it comes forward while the other sinks back -->
+    <div class="pk-shot" id="pkShot"><div class="frame"><div class="fbar"><i></i><i></i><i></i><span id="pkUrl"></span></div><div class="fview"><img id="pkImg" alt=""></div></div></div>
+    <div class="pk-body" id="pkBody">
+      <p class="kind" id="pkKind"></p>
+      <h3 id="pkName"></h3>
+      <p class="tagline" id="pkTag"></p>
+      <p class="desc" id="pkDesc"></p>
+      <ul class="facts" id="pkFacts"></ul>
+      <a class="pk-go" id="pkGo" target="_blank" rel="noopener" data-cursor-hover tabindex="-1">Click here to check it out <span aria-hidden="true">↗</span></a>
+      <div class="pk-sub"><a id="pkSrc" target="_blank" rel="noopener" data-cursor-hover tabindex="-1">Source</a><a id="pkMore" data-cursor-hover tabindex="-1">Full details →</a></div>
+    </div>
+    <p class="pk-swap" aria-hidden="true">Point at either side to bring it forward</p>
+  </div>
+</div>
+<!-- Top bar: inline links on wide screens, the Menu button on phones -->
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="/" data-cursor-hover>Chandrima Das</a>
+    <nav class="bar-nav" aria-label="Sections">
+      <a href="/projects" data-link="projects">Projects</a>
+      <a href="/experience" data-link="experience">Experience</a>
+      <a href="/skills" data-link="skills">Skills</a>
+      <a href="/contact" data-link="contact">Contact</a>
+      <a class="bar-cv" href="/assets/docs/Chandrima-Das-Resume.pdf" data-cv>Résumé</a>
+    </nav>
+    <a class="bar-cv-m" href="/assets/docs/Chandrima-Das-Resume.pdf" data-cv data-cursor-hover>Résumé</a>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menu" data-cursor-hover><span id="menuTxt">Menu</span><span class="lines" aria-hidden="true"><i></i><i></i></span></button>
+  </div>
+</header>
+<!-- Full-screen menu -->
+<div id="menu" aria-hidden="true">
+  <div class="menu-grid">
+    <ul class="menu-links">
+      <li><a href="/" data-link="home">Home <small>Who I am</small></a></li>
+      <li><a href="/projects" data-link="projects">Projects <small>5 live builds</small></a></li>
+      <li><a href="/experience" data-link="experience">Experience <small>Work and research</small></a></li>
+      <li><a href="/education" data-link="education">Education <small>Degrees and school</small></a></li>
+      <li><a href="/skills" data-link="skills">Skills <small>What I work with</small></a></li>
+      <li><a href="/contact" data-link="contact">Contact <small>Say hello</small></a></li>
+    </ul>
+    <div class="menu-side">
+      <div><h4>Email</h4><a href="mailto:daschandrima2005@gmail.com">daschandrima2005@gmail.com</a></div>
+      <div><h4>Elsewhere</h4><div class="row"><a href="https://www.linkedin.com/in/chandrima-das-298193364/" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/Chandrima2005" target="_blank" rel="noopener">GitHub</a><a href="/assets/docs/Chandrima-Das-Resume.pdf" data-cv>Résumé</a></div></div>
+      <button class="theme-toggle" id="themeBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span id="themeTxt">Switch to light</span></button>
+    </div>
+  </div>
+</div>
+<!-- Résumé viewer: opens over the page (any link with data-cv), shows the PDF drawn with pdf.js, offers a download -->
+<div id="cv" class="cv" role="dialog" aria-modal="true" aria-labelledby="cvTitle" aria-hidden="true">
+  <div class="cv-panel">
+    <div class="cv-bar">
+      <p class="cv-title" id="cvTitle">Résumé <span>· Chandrima Das</span></p>
+      <div class="cv-actions">
+        <a class="btn primary cv-dl" href="/assets/docs/Chandrima-Das-Resume.pdf" download="Chandrima-Das-Resume.pdf" data-cursor-hover><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download PDF</a>
+        <button class="cv-x" id="cvClose" type="button" aria-label="Close résumé" data-cursor-hover><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+    </div>
+    <div class="cv-scroll" id="cvScroll"><div class="cv-pages" id="cvPages"></div></div>
+  </div>
+</div>
+
+<main>
+<!-- HOME: full-screen pages. Scrolling, swiping or the arrow keys move one whole page at a time,
+     and the address bar follows: /, /projects, /experience, /education, /skills, /contact -->
+<div class="view" data-view="home" data-label="Home" data-title="Chandrima Das · ML, Computer Vision & Signal Processing">
+  <section id="journey" aria-label="Chandrima Das">
+    <div class="stage" id="track">
+      <section class="pg pg-intro" id="home" data-label="Home">
+        <div class="wrap hero-grid">
+          <div class="hero-main">
+            <p class="hello"><span>Hi, I'm</span></p>
+            <h1 class="big-name" id="homeH" tabindex="-1"><span class="ln"><span>Chandrima</span></span><span class="ln"><span>Das</span></span></h1>
+            <p class="lede reveal-up d1">A data scientist with a background in <strong>electronics and communication engineering</strong>. I build machine learning, signal processing and LLM tools, and I ship each one as something you can open and use.</p>
+            <div class="cta reveal-up d2">
+              <a class="btn primary" href="/projects" data-cursor-hover>See my projects</a>
+              <a class="btn" href="mailto:daschandrima2005@gmail.com" data-cursor-hover>Email me</a>
+              <a class="btn ghost" href="/assets/docs/Chandrima-Das-Resume.pdf" data-cv data-cursor-hover>View résumé</a>
+            </div>
+          </div>
+          <!-- CURRENTLY: two rows; the highlight moves from one to the next, hovering a row holds it -->
+          <aside class="now reveal-up d2" id="now" aria-labelledby="nowH">
+            <p class="now-h" id="nowH"><span class="is-live" aria-hidden="true"></span>Currently</p>
+            <ol class="now-rows">
+              <li class="now-row on" style="--c:var(--cyan)">
+                <span class="now-no" aria-hidden="true">01</span>
+                <div class="now-txt"><small>Studying</small><b>M.Tech, Robotics &amp; AI</b><span>Indian Institute of Technology Guwahati</span></div>
+                <span class="now-when">2026 –</span>
+                <i class="now-bar" aria-hidden="true"></i>
+              </li>
+              <li class="now-row" style="--c:var(--violet)">
+                <span class="now-no" aria-hidden="true">02</span>
+                <div class="now-txt"><small>Working</small><b>Junior Data Scientist</b><span>Calsoft</span></div>
+                <span class="now-when">Dec 2025 –</span>
+                <i class="now-bar" aria-hidden="true"></i>
+              </li>
+            </ol>
+          </aside>
+        </div>
+        <a class="is-scroll reveal-up d3" href="/projects" data-cursor-hover><span class="is-mouse" aria-hidden="true"><i></i></span><b>Scroll to explore</b><span class="is-chev" aria-hidden="true"><i></i><i></i></span></a>
+      </section>
+
+      <!-- PROJECTS: all five on one screen, in a 3 x 2 grid; the sixth cell links to GitHub.
+           Cards show the preview and name; hovering one makes it bigger and opens its details and link -->
+      <section class="pg pg-work" id="projects" data-label="Projects" aria-labelledby="projectsH">
+        <div class="wrap">
+          <header class="sh rv">
+            <p class="sh-no">01 <i></i> Selected work</p>
+            <h2 id="projectsH" tabindex="-1">Projects</h2>
+            <p class="pj-hint"><span class="pj-mouse" aria-hidden="true"><i></i></span><span class="pj-hint-fine">Hover a project to preview it <b>·</b> Click to open it</span><span class="pj-hint-touch">Tap a project to open it</span></p>
+          </header>
+          <div class="pgrid">
+            <article class="card rv" style="--i:0; --glow:#E08A1E; --glowtxt:#C9740F">
+              <a class="shot" href="https://gradient-atlas.chandrima-das.com/" target="_blank" rel="noopener" data-cursor="Visit">
+                <div class="frame"><div class="fbar"><i></i><i></i><i></i><span>gradient-atlas.chandrima-das.com</span></div><div class="fview"><img src="assets/images/gradient-atlas.jpg" alt="Screenshot of the Gradient Atlas website"></div></div>
+              </a>
+              <div class="card-body">
+                <h3><a href="/projects/gradient-atlas">Gradient Atlas</a><span class="pj-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></h3>
+                <div class="card-xtra"><div>
+                  <p class="kind"><span>01</span>Interactive ML course</p>
+                  <p class="line">Learn ML by building it: 24 chapters, 512 flashcards, NumPy from scratch.</p>
+                  <div class="links"><a class="lk main" href="https://gradient-atlas.chandrima-das.com/" target="_blank" rel="noopener" data-cursor-hover>Click here to check it out <span aria-hidden="true">↗</span></a><a class="lk" href="https://github.com/Chandrima2005/Gradient-atlas" target="_blank" rel="noopener" data-cursor-hover>Source</a><a class="lk" href="/projects/gradient-atlas" data-cursor-hover>Details <span aria-hidden="true">→</span></a></div>
+                </div></div>
+              </div>
+            </article>
+
+            <article class="card rv" style="--i:1; --glow:#FF8A3D; --glowtxt:#E0661A">
+              <a class="shot" href="https://neutron-gamma-detector.chandrima-das.com/" target="_blank" rel="noopener" data-cursor="Visit">
+                <div class="frame"><div class="fbar"><i></i><i></i><i></i><span>neutron-gamma-detector.chandrima-das.com</span></div><div class="fview"><img src="assets/images/index-dashboard.jpg" alt="Screenshot of the InDEx neutron/gamma dashboard"></div></div>
+              </a>
+              <div class="card-body">
+                <h3><a href="/projects/index">InDEx n/γ Discrimination</a><span class="pj-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></h3>
+                <div class="card-xtra"><div>
+                  <p class="kind"><span>02</span>Physics research with SINP</p>
+                  <p class="line">Neutron vs gamma-ray signals: 512-D STFT features, up to 100% accuracy.</p>
+                  <div class="links"><a class="lk main" href="https://neutron-gamma-detector.chandrima-das.com/" target="_blank" rel="noopener" data-cursor-hover>Click here to check it out <span aria-hidden="true">↗</span></a><a class="lk" href="https://github.com/Chandrima2005/neutron-gamma-detector" target="_blank" rel="noopener" data-cursor-hover>Source</a><a class="lk" href="/projects/index" data-cursor-hover>Details <span aria-hidden="true">→</span></a></div>
+                </div></div>
+              </div>
+            </article>
+
+            <article class="card rv" style="--i:2; --glow:#2DD4BF; --glowtxt:#0F9488">
+              <a class="shot" href="https://chandrima2005.github.io/analytics-dashboard-assessment/" target="_blank" rel="noopener" data-cursor="Visit">
+                <div class="frame"><div class="fbar"><i></i><i></i><i></i><span>chandrima2005.github.io/analytics-dashboard-assessment</span></div><div class="fview"><img src="assets/images/plugged-in.jpg" alt="Screenshot of the Plugged In EV dashboard"></div></div>
+              </a>
+              <div class="card-body">
+                <h3><a href="/projects/plugged-in">Plugged In</a><span class="pj-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></h3>
+                <div class="card-xtra"><div>
+                  <p class="kind"><span>03</span>Data analytics dashboard</p>
+                  <p class="line">50,000 electric vehicles, every figure computed live from the raw CSV.</p>
+                  <div class="links"><a class="lk main" href="https://chandrima2005.github.io/analytics-dashboard-assessment/" target="_blank" rel="noopener" data-cursor-hover>Click here to check it out <span aria-hidden="true">↗</span></a><a class="lk" href="https://github.com/Chandrima2005/analytics-dashboard-assessment" target="_blank" rel="noopener" data-cursor-hover>Source</a><a class="lk" href="/projects/plugged-in" data-cursor-hover>Details <span aria-hidden="true">→</span></a></div>
+                </div></div>
+              </div>
+            </article>
+
+            <article class="card rv" style="--i:3; --glow:#7C6CFF; --glowtxt:#5B4BE0">
+              <a class="shot" href="https://cad.chandrima-das.com/" target="_blank" rel="noopener" data-cursor="Visit">
+                <div class="frame"><div class="fbar"><i></i><i></i><i></i><span>cad.chandrima-das.com</span></div><div class="fview"><img src="assets/images/construction-copilot.jpg" alt="Screenshot of Construction Copilot"></div></div>
+              </a>
+              <div class="card-body">
+                <h3><a href="/projects/construction-copilot">Construction Copilot</a><span class="pj-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></h3>
+                <div class="card-xtra"><div>
+                  <p class="kind"><span>04</span>LLM agent for CAD drawings</p>
+                  <p class="line">Ask building plans anything; 20 tools measure every number from the DXF.</p>
+                  <div class="links"><a class="lk main" href="https://cad.chandrima-das.com/" target="_blank" rel="noopener" data-cursor-hover>Click here to check it out <span aria-hidden="true">↗</span></a><a class="lk" href="https://github.com/Chandrima2005/pdfdxf2summery" target="_blank" rel="noopener" data-cursor-hover>Source</a><a class="lk" href="/projects/construction-copilot" data-cursor-hover>Details <span aria-hidden="true">→</span></a></div>
+                </div></div>
+              </div>
+            </article>
+
+            <article class="card rv" style="--i:4; --glow:#E0B04A; --glowtxt:#B0841A">
+              <a class="shot" href="https://rag-doc-qa-by-chandrima.netlify.app/" target="_blank" rel="noopener" data-cursor="Visit">
+                <div class="frame"><div class="fbar"><i></i><i></i><i></i><span>rag-doc-qa-by-chandrima.netlify.app</span></div><div class="fview"><img src="assets/images/marginalia.jpg" alt="Screenshot of Marginalia"></div></div>
+              </a>
+              <div class="card-body">
+                <h3><a href="/projects/marginalia">Marginalia</a><span class="pj-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></h3>
+                <div class="card-xtra"><div>
+                  <p class="kind"><span>05</span>Retrieval-augmented Q&amp;A</p>
+                  <p class="line">Upload a PDF; answers come only from its top 4 passages. No servers.</p>
+                  <div class="links"><a class="lk main" href="https://rag-doc-qa-by-chandrima.netlify.app/" target="_blank" rel="noopener" data-cursor-hover>Click here to check it out <span aria-hidden="true">↗</span></a><a class="lk" href="https://github.com/Chandrima2005/rag-doc-qa" target="_blank" rel="noopener" data-cursor-hover>Source</a><a class="lk" href="/projects/marginalia" data-cursor-hover>Details <span aria-hidden="true">→</span></a></div>
+                </div></div>
+              </div>
+            </article>
+
+            <a class="card card-more rv" style="--i:5" href="https://github.com/Chandrima2005?tab=repositories" target="_blank" rel="noopener" data-cursor="Visit">
+              <span class="cm-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.42c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.4-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></span>
+              <h3>There's more on GitHub</h3>
+              <p class="line">Computer vision, robotics and AutoML experiments, plus hackathon work.</p>
+              <span class="lk main">All repositories <span aria-hidden="true">↗</span></span>
+            </a>
+          </div>
+        </div>
+      </section>
+      <!-- EXPERIENCE: one page for work and research, one for education. Hover a row for its details -->
+      <section class="pg pg-xp" id="experience" data-label="Experience" aria-labelledby="experienceH">
+        <div class="wrap">
+          <h2 class="xp-big rv" id="experienceH" tabindex="-1">Experience</h2>
+          <h3 class="xl-group rv" style="--i:0; --c:var(--violet)">Work</h3>
+          <ol class="xl">
+            <li class="xl-row rv" style="--i:1; --c:var(--violet)" tabindex="0">
+              <span class="xl-when">Dec 2025 — Present</span>
+              <div class="xl-main">
+                <p class="xl-role"><b>Junior Data Scientist</b><i class="xl-dot" aria-label="Current"></i><span>Calsoft</span></p>
+                <div class="xl-more"><div><p>Clean and analyse real-world datasets end to end, and build the Power BI dashboards product teams decide with.</p></div></div>
+              </div>
+              <span class="xl-tag">Alongside my M.Tech</span>
+            </li>
+            <li class="xl-row rv" style="--i:2; --c:var(--violet)" tabindex="0">
+              <span class="xl-when">Jun 2025 — Dec 2025</span>
+              <div class="xl-main">
+                <p class="xl-role"><b>AI/ML Intern</b><span>Calsoft</span></p>
+                <div class="xl-more"><div><p>Built ML, deep learning and LLM solutions in Python, and validated models and dashboards before release.</p></div></div>
+              </div>
+            </li>
+          </ol>
+          <h3 class="xl-group rv" style="--i:3; --c:var(--warm)">Research</h3>
+          <ol class="xl">
+            <li class="xl-row rv" style="--i:4; --c:var(--warm)" tabindex="0">
+              <span class="xl-when">Mar 2025 — Jul 2026</span>
+              <div class="xl-main">
+                <p class="xl-role"><b>Thesis Researcher</b><span>Saha Institute of Nuclear Physics</span></p>
+                <div class="xl-more"><div><p>Neutron/gamma classification for a dark-matter detector: 512-D STFT features from 200 real events, SVM from scratch, up to <b>100% accuracy</b>. <a href="/projects/index">See the project</a></p></div></div>
+              </div>
+              <span class="xl-tag">Research</span>
+            </li>
+            <li class="xl-row rv" style="--i:5; --c:var(--warm)" tabindex="0">
+              <span class="xl-when">In preparation</span>
+              <div class="xl-main">
+                <p class="xl-role"><b>Neutron vs gamma-ray acoustic signals, with ML</b><span>SINP</span></p>
+                <div class="xl-more"><div><p>Writing up the thesis results on superheated liquid detectors for publication.</p></div></div>
+              </div>
+              <span class="xl-tag">Publication</span>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="pg pg-xp" id="education" data-label="Education" aria-labelledby="educationH">
+        <div class="wrap">
+          <h2 class="xp-big rv" id="educationH" tabindex="-1">Education</h2>
+          <ol class="xl">
+            <li class="xl-row rv" style="--i:0; --c:var(--cyan)" tabindex="0">
+              <span class="xl-when">2026 — Ongoing</span>
+              <div class="xl-main">
+                <p class="xl-role"><b>M.Tech, Robotics &amp; Artificial Intelligence</b><span>Indian Institute of Technology Guwahati</span></p>
+                <div class="xl-more"><div><p>Master of Technology in robotics and artificial intelligence, studied alongside my role at Calsoft.</p></div></div>
+              </div>
+              <span class="xl-tag">Alongside work</span>
+            </li>
+            <li class="xl-row rv" style="--i:1; --c:var(--cyan)" tabindex="0">
+              <span class="xl-when">2022 — 2026</span>
+              <div class="xl-main">
+                <p class="xl-role"><b>B.Tech, Electronics &amp; Communication Engineering</b><span>RCC Institute of Information Technology</span></p>
+                <div class="xl-more"><div><p>Bachelor of Technology. The signals and systems foundation behind my signal-processing work.</p></div></div>
+              </div>
+              <span class="xl-tag">CGPA 8.2</span>
+            </li>
+            <li class="xl-row rv" style="--i:2; --c:var(--violet)" tabindex="0">
+              <span class="xl-when">2020 — 2022</span>
+              <div class="xl-main">
+                <p class="xl-role"><b>Higher Secondary, PCMB</b><span>Bethune Collegiate School</span></p>
+                <div class="xl-more"><div><p>Physics, chemistry, mathematics and biology.</p></div></div>
+              </div>
+              <span class="xl-tag">92%</span>
+            </li>
+            <li class="xl-row rv" style="--i:3; --c:var(--violet)" tabindex="0">
+              <span class="xl-when">2010 — 2020</span>
+              <div class="xl-main">
+                <p class="xl-role"><b>Secondary</b><span>Bethune Collegiate School</span></p>
+                <div class="xl-more"><div><p>Secondary schooling, completed in 2020.</p></div></div>
+              </div>
+              <span class="xl-tag">93%</span>
+            </li>
+          </ol>
+        </div>
+      </section>
+      <!-- SKILLS (compact deck) -->
+      <section class="pg pg-skills" id="skills" data-label="Skills" aria-labelledby="skillsH">
+        <div class="wrap">
+          <header class="sec-head rv">
+            <h2 id="skillsH" tabindex="-1"><span>Skills</span></h2>
+            <p>Six areas I work across. Hover or tap a panel to open it.</p>
+          </header>
+          <div class="deck rv" id="deck">
+            <div class="sk on" data-anim="net" role="button" tabindex="0" aria-expanded="true"><canvas></canvas><span class="vt">Machine learning</span><div class="body"><h3>Machine learning</h3><p>Classical ML from scratch, SVMs, logistic regression, AutoML pipelines and careful model validation.</p><ul><li>scikit-learn</li><li>NumPy</li><li>TensorFlow</li></ul></div></div>
+            <div class="sk" data-anim="cv" role="button" tabindex="0" aria-expanded="false"><canvas></canvas><span class="vt">Computer vision</span><div class="body"><h3>Computer vision</h3><p>YOLOv8 detection, OCR, stereo depth estimation, and image and video pipelines.</p><ul><li>OpenCV</li><li>YOLOv8</li><li>EasyOCR</li></ul></div></div>
+            <div class="sk" data-anim="llm" role="button" tabindex="0" aria-expanded="false"><canvas></canvas><span class="vt">LLMs &amp; Gen AI</span><div class="body"><h3>LLMs &amp; generative AI</h3><p>RAG systems, tool calling, and LLM-assisted feature selection and error correction.</p><ul><li>LangChain</li><li>Gemini</li><li>Embeddings</li></ul></div></div>
+            <div class="sk" data-anim="sig" role="button" tabindex="0" aria-expanded="false"><canvas></canvas><span class="vt">Signal processing</span><div class="body"><h3>Signal processing</h3><p>STFT feature extraction, pulse localisation and physics-grade classification.</p><ul><li>STFT</li><li>Spectrograms</li><li>Matplotlib</li></ul></div></div>
+            <div class="sk" data-anim="bi" role="button" tabindex="0" aria-expanded="false"><canvas></canvas><span class="vt">Data &amp; BI</span><div class="body"><h3>Data &amp; BI</h3><p>Cleaning messy real-world data, exploratory analysis and dashboards that drive decisions.</p><ul><li>Pandas</li><li>Power BI</li><li>EDA</li></ul></div></div>
+            <div class="sk" data-anim="ship" role="button" tabindex="0" aria-expanded="false"><canvas></canvas><span class="vt">Shipping it</span><div class="body"><h3>Shipping it</h3><p>Interactive web dashboards, in-browser ML, Flask apps, and deployments on Netlify and Vercel.</p><ul><li>JavaScript</li><li>Flask</li><li>Netlify</li><li>Git</li></ul></div></div>
+          </div>
+          <div class="marquee" aria-label="Tools">
+            <div class="mrow"><span>Python</span><span>scikit-learn</span><span>NumPy</span><span>Pandas</span><span>TensorFlow</span><span>OpenCV</span><span>YOLOv8</span><span>LangChain</span><span>Gemini</span><span>Power BI</span><span>JavaScript</span><span>Flask</span><span>Matplotlib</span><span>EasyOCR</span><span>Netlify</span><span>Vercel</span><span>Git</span><span>Linux</span><span>Python</span><span>scikit-learn</span><span>NumPy</span><span>Pandas</span><span>TensorFlow</span><span>OpenCV</span><span>YOLOv8</span><span>LangChain</span><span>Gemini</span><span>Power BI</span><span>JavaScript</span><span>Flask</span><span>Matplotlib</span><span>EasyOCR</span><span>Netlify</span><span>Vercel</span><span>Git</span><span>Linux</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONTACT + FOOTER (the last screen of the landing page) -->
+      <section class="pg pg-foot" id="contact" data-label="Contact" aria-labelledby="contactH">
+        <div class="wrap">
+          <p class="sh-no">05 <i></i> Say hello</p>
+          <h2 class="ft-big" id="contactH" tabindex="-1">Thanks for<br>tuning in.</h2>
+          <div class="ct-grid">
+            <div class="ct-intro">
+              <p>Open to roles, research collaborations and interesting problems in machine learning, computer vision and signal processing. Email is the quickest way to reach me.</p>
+              <ul class="ct-open"><li>Data science &amp; analytics</li><li>Machine learning</li><li>Research collaborations</li><li>Teaching &amp; education</li></ul>
+            </div>
+            <div class="ct-list">
+              <div class="ct-row" style="--c:var(--violet)">
+                <a class="ct-main" href="mailto:daschandrima2005@gmail.com" data-cursor="Write">
+                  <span class="ct-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
+                  <span class="ct-txt"><span class="ct-k">Email</span><span class="ct-v">daschandrima2005@gmail.com</span></span>
+                  <svg class="ct-arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>
+                </a>
+                <button class="ct-copy" id="copyMail" data-cursor-hover aria-label="Copy email address"><span>Copy</span></button>
+              </div>
+              <div class="ct-row" style="--c:#3B8FE8">
+                <a class="ct-main" href="https://www.linkedin.com/in/chandrima-das-298193364/" target="_blank" rel="noopener" data-cursor="Visit">
+                  <span class="ct-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3zM9.5 9.5h3.8v1.6h.06c.53-1 1.83-2.06 3.77-2.06 4.03 0 4.77 2.65 4.77 6.1V21h-4v-5.1c0-1.22-.02-2.78-1.7-2.78-1.7 0-1.96 1.33-1.96 2.7V21h-4z"/></svg></span>
+                  <span class="ct-txt"><span class="ct-k">LinkedIn</span><span class="ct-v">Chandrima Das</span></span>
+                  <svg class="ct-arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>
+                </a>
+              </div>
+              <div class="ct-row" style="--c:var(--cyan)">
+                <a class="ct-main" href="https://github.com/Chandrima2005" target="_blank" rel="noopener" data-cursor="Visit">
+                  <span class="ct-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.42c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.4-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></span>
+                  <span class="ct-txt"><span class="ct-k">GitHub</span><span class="ct-v">Chandrima2005</span></span>
+                  <svg class="ct-arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>
+                </a>
+              </div>
+              <!-- résumé: the row opens the in-site viewer, the button saves a copy -->
+              <div class="ct-row" style="--c:var(--warm)">
+                <a class="ct-main" href="/assets/docs/Chandrima-Das-Resume.pdf" data-cv data-cursor="View">
+                  <span class="ct-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>
+                  <span class="ct-txt"><span class="ct-k">Résumé</span><span class="ct-v">View it here</span></span>
+                  <svg class="ct-arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>
+                </a>
+                <a class="ct-copy" href="/assets/docs/Chandrima-Das-Resume.pdf" download="Chandrima-Das-Resume.pdf" data-cursor-hover aria-label="Download résumé (PDF)"><span>Download</span></a>
+              </div>
+            </div>
+          </div>
+          <div class="ft-bottom"><span>© 2026 Chandrima Das</span><span class="ft-quote">Progress is a thousand small gaps, closed.</span><button class="ft-top" id="toTop" data-cursor-hover><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>Back to top</button></div>
+        </div>
+      </section>
+    </div>
+
+    <nav class="dots" id="dots" aria-label="Pages">
+      <a href="/"><span>Intro</span></a>
+      <a href="/projects"><span>Projects</span></a>
+      <a href="/experience"><span>Experience</span></a>
+      <a href="/education"><span>Education</span></a>
+      <a href="/skills"><span>Skills</span></a>
+      <a href="/contact"><span>Contact</span></a>
+    </nav>
+  </section>
+</div>
+<!-- PROJECT DETAILS: one full-screen view per project, opened from the cards in projects.html -->
+<div class="view" data-view="gradient-atlas" data-label="Gradient Atlas" data-title="Gradient Atlas · Chandrima Das">
+  <section class="pdetail">
+    <div class="wrap">
+      <div class="pd-top"><a class="pd-back" href="/projects" data-cursor-hover><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>All projects</a><span class="pd-count">01 / 05</span></div>
+      <article class="proj" style="--glow:#E08A1E; --glowtxt:#E08A1E">
+        <a class="shot" href="https://gradient-atlas.chandrima-das.com/" target="_blank" rel="noopener" data-cursor="Visit">
+          <div class="frame"><div class="fbar"><i></i><i></i><i></i><span>gradient-atlas.chandrima-das.com</span></div><div class="fview"><img src="assets/images/gradient-atlas.jpg" alt="Screenshot of the Gradient Atlas website"></div></div>
+          <span class="visit">Open live site</span>
+        </a>
+        <div class="ptext">
+          <p class="kind">Interactive ML course</p>
+          <h1 tabindex="-1">Gradient Atlas</h1>
+          <p class="tagline">Learn ML by building it, not memorising it.</p>
+          <p class="desc">24 chapters of classical machine learning as an explorable map, study route, flashcards and a Python-style console. You write each algorithm in plain NumPy, then check it against scikit-learn.</p>
+          <ul class="facts"><li><b>439</b>linked sections</li><li><b>512</b>flashcards</li><li><b>665</b>quiz questions</li></ul>
+          <ul class="tags"><li>Classical ML</li><li>NumPy</li><li>Interactive graph</li><li>Spaced repetition</li></ul>
+          <div class="plinks"><a class="btn primary" href="https://gradient-atlas.chandrima-das.com/" target="_blank" rel="noopener" data-cursor-hover>Live demo</a><a class="btn" href="https://github.com/Chandrima2005/Gradient-atlas" target="_blank" rel="noopener" data-cursor-hover>Source</a></div>
+        </div>
+      </article>
+      <nav class="pd-nav" aria-label="More projects"><a class="pd-prev" href="/projects/marginalia" data-cursor-hover><small>Previous</small>Marginalia</a><a class="pd-next" href="/projects/index" data-cursor-hover><small>Next</small>InDEx n/γ Discrimination</a></nav>
+    </div>
+  </section>
+</div>
+
+<div class="view" data-view="index" data-label="InDEx n/γ" data-title="InDEx n/γ Discrimination · Chandrima Das">
+  <section class="pdetail">
+    <div class="wrap">
+      <div class="pd-top"><a class="pd-back" href="/projects" data-cursor-hover><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>All projects</a><span class="pd-count">02 / 05</span></div>
+      <article class="proj" style="--glow:#FF8A3D; --glowtxt:#F07A2E">
+        <a class="shot" href="https://neutron-gamma-detector.chandrima-das.com/" target="_blank" rel="noopener" data-cursor="Visit">
+          <div class="frame"><div class="fbar"><i></i><i></i><i></i><span>neutron-gamma-detector.chandrima-das.com</span></div><div class="fview"><img src="assets/images/index-dashboard.jpg" alt="Screenshot of the InDEx neutron/gamma dashboard"></div></div>
+          <span class="visit">Open dashboard</span>
+        </a>
+        <div class="ptext">
+          <p class="kind">Physics research with SINP</p>
+          <h1 tabindex="-1">InDEx n/γ Discrimination</h1>
+          <p class="tagline">A neutron's acoustic signature versus a gamma ray's.</p>
+          <p class="desc">My thesis work for a superheated-liquid dark-matter detector: pulse localisation, STFT features, and logistic regression and SVM written from scratch. Drop in a waveform and it classifies it in your browser.</p>
+          <ul class="facts"><li><b>512-D</b>STFT features</li><li><b>200</b>real detector events</li><li><b>100%</b>peak accuracy</li></ul>
+          <ul class="tags"><li>Signal processing</li><li>STFT</li><li>SVM</li><li>In-browser ML</li></ul>
+          <div class="plinks"><a class="btn primary" href="https://neutron-gamma-detector.chandrima-das.com/" target="_blank" rel="noopener" data-cursor-hover>Live demo</a><a class="btn" href="https://github.com/Chandrima2005/neutron-gamma-detector" target="_blank" rel="noopener" data-cursor-hover>Source</a></div>
+        </div>
+      </article>
+      <nav class="pd-nav" aria-label="More projects"><a class="pd-prev" href="/projects/gradient-atlas" data-cursor-hover><small>Previous</small>Gradient Atlas</a><a class="pd-next" href="/projects/plugged-in" data-cursor-hover><small>Next</small>Plugged In</a></nav>
+    </div>
+  </section>
+</div>
+
+<div class="view" data-view="plugged-in" data-label="Plugged In" data-title="Plugged In · Chandrima Das">
+  <section class="pdetail">
+    <div class="wrap">
+      <div class="pd-top"><a class="pd-back" href="/projects" data-cursor-hover><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>All projects</a><span class="pd-count">03 / 05</span></div>
+      <article class="proj" style="--glow:#2DD4BF; --glowtxt:#14A99A">
+        <a class="shot" href="https://chandrima2005.github.io/analytics-dashboard-assessment/" target="_blank" rel="noopener" data-cursor="Visit">
+          <div class="frame"><div class="fbar"><i></i><i></i><i></i><span>chandrima2005.github.io/analytics-dashboard-assessment</span></div><div class="fview"><img src="assets/images/plugged-in.jpg" alt="Screenshot of the Plugged In EV dashboard"></div></div>
+          <span class="visit">Open dashboard</span>
+        </a>
+        <div class="ptext">
+          <p class="kind">Data analytics dashboard</p>
+          <h1 tabindex="-1">Plugged In</h1>
+          <p class="tagline">Washington State's electric vehicles, in one dashboard.</p>
+          <p class="desc">Every number, chart and written insight is calculated in the browser from the raw CSV, so a newer data export updates the whole site with no code changes.</p>
+          <ul class="facts"><li><b>50,000</b>vehicles analysed</li><li><b>0</b>hard-coded numbers</li><li><b>2</b>live deployments</li></ul>
+          <ul class="tags"><li>JavaScript</li><li>Data visualisation</li><li>EDA</li></ul>
+          <div class="plinks"><a class="btn primary" href="https://chandrima2005.github.io/analytics-dashboard-assessment/" target="_blank" rel="noopener" data-cursor-hover>Live demo</a><a class="btn" href="https://github.com/Chandrima2005/analytics-dashboard-assessment" target="_blank" rel="noopener" data-cursor-hover>Source</a></div>
+        </div>
+      </article>
+      <nav class="pd-nav" aria-label="More projects"><a class="pd-prev" href="/projects/index" data-cursor-hover><small>Previous</small>InDEx n/γ Discrimination</a><a class="pd-next" href="/projects/construction-copilot" data-cursor-hover><small>Next</small>Construction Copilot</a></nav>
+    </div>
+  </section>
+</div>
+
+<div class="view" data-view="construction-copilot" data-label="Construction Copilot" data-title="Construction Copilot · Chandrima Das">
+  <section class="pdetail">
+    <div class="wrap">
+      <div class="pd-top"><a class="pd-back" href="/projects" data-cursor-hover><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>All projects</a><span class="pd-count">04 / 05</span></div>
+      <article class="proj" style="--glow:#7C6CFF; --glowtxt:#6B5BF0">
+        <a class="shot" href="https://cad.chandrima-das.com/" target="_blank" rel="noopener" data-cursor="Visit">
+          <div class="frame"><div class="fbar"><i></i><i></i><i></i><span>cad.chandrima-das.com</span></div><div class="fview"><img src="assets/images/construction-copilot.jpg" alt="Screenshot of Construction Copilot"></div></div>
+          <span class="visit">Open app</span>
+        </a>
+        <div class="ptext">
+          <p class="kind">LLM agent for CAD drawings</p>
+          <h1 tabindex="-1">Construction Copilot</h1>
+          <p class="tagline">Measured, not guessed.</p>
+          <p class="desc">Ask building plans, distribution boards and circuits anything in plain English. Deterministic tools measure every number from the DXF, and hybrid search cites the exact spec clause for pass or fail checks.</p>
+          <ul class="facts"><li><b>20</b>measurement tools</li><li><b>Hybrid</b>BM25 + vector search</li><li><b>Offline</b>desktop mode</li></ul>
+          <ul class="tags"><li>Python</li><li>ezdxf</li><li>Tool calling</li><li>RAG</li><li>Vision model</li></ul>
+          <div class="plinks"><a class="btn primary" href="https://cad.chandrima-das.com/" target="_blank" rel="noopener" data-cursor-hover>Live demo</a><a class="btn" href="https://github.com/Chandrima2005/pdfdxf2summery" target="_blank" rel="noopener" data-cursor-hover>Source</a></div>
+        </div>
+      </article>
+      <nav class="pd-nav" aria-label="More projects"><a class="pd-prev" href="/projects/plugged-in" data-cursor-hover><small>Previous</small>Plugged In</a><a class="pd-next" href="/projects/marginalia" data-cursor-hover><small>Next</small>Marginalia</a></nav>
+    </div>
+  </section>
+</div>
+
+<div class="view" data-view="marginalia" data-label="Marginalia" data-title="Marginalia · Chandrima Das">
+  <section class="pdetail">
+    <div class="wrap">
+      <div class="pd-top"><a class="pd-back" href="/projects" data-cursor-hover><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>All projects</a><span class="pd-count">05 / 05</span></div>
+      <article class="proj" style="--glow:#E0B04A; --glowtxt:#C4921F">
+        <a class="shot" href="https://rag-doc-qa-by-chandrima.netlify.app/" target="_blank" rel="noopener" data-cursor="Visit">
+          <div class="frame"><div class="fbar"><i></i><i></i><i></i><span>rag-doc-qa-by-chandrima.netlify.app</span></div><div class="fview"><img src="assets/images/marginalia.jpg" alt="Screenshot of Marginalia"></div></div>
+          <span class="visit">Try it</span>
+        </a>
+        <div class="ptext">
+          <p class="kind">Retrieval-augmented Q&amp;A</p>
+          <h1 tabindex="-1">Marginalia</h1>
+          <p class="tagline">Ask the document, not the internet.</p>
+          <p class="desc">Upload a PDF and get answers grounded only in its most relevant passages. Parsing happens in the browser, and embeddings live in Netlify Blobs, so there's no external vector database.</p>
+          <ul class="facts"><li><b>Top 4</b>passages per answer</li><li><b>0</b>servers to manage</li><li><b>Gemini</b>embeddings</li></ul>
+          <ul class="tags"><li>RAG</li><li>pdf.js</li><li>Netlify Functions</li></ul>
+          <div class="plinks"><a class="btn primary" href="https://rag-doc-qa-by-chandrima.netlify.app/" target="_blank" rel="noopener" data-cursor-hover>Live demo</a><a class="btn" href="https://github.com/Chandrima2005/rag-doc-qa" target="_blank" rel="noopener" data-cursor-hover>Source</a></div>
+        </div>
+      </article>
+      <nav class="pd-nav" aria-label="More projects"><a class="pd-prev" href="/projects/construction-copilot" data-cursor-hover><small>Previous</small>Construction Copilot</a><a class="pd-next" href="/projects/gradient-atlas" data-cursor-hover><small>Next</small>Gradient Atlas</a></nav>
+    </div>
+  </section>
+</div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
