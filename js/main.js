@@ -20,8 +20,10 @@
         const off = document.createElement('canvas'), o = off.getContext('2d'); off.width = W; off.height = H;
         o.fillStyle = '#000'; o.textAlign = 'center'; o.textBaseline = 'middle';
         let fs;
-        if (W < 700) { fs = Math.min(W * .2, H * .16); o.font = `800 ${fs}px "Plus Jakarta Sans", sans-serif`; o.fillText('Chandrima', W / 2, H / 2 - fs * .55); o.fillText('Das', W / 2, H / 2 + fs * .6); }
-        else { fs = Math.min(W * .115, H * .22); o.font = `800 ${fs}px "Plus Jakarta Sans", sans-serif`; o.fillText('Chandrima Das', W / 2, H / 2); }
+        // size the name so its widest line takes at most 84% of the screen
+        const fit = (txt, size) => { o.font = `800 ${size}px "Plus Jakarta Sans", sans-serif`; const w = o.measureText(txt).width; return w > W * .84 ? size * W * .84 / w : size; };
+        if (W < 700) { fs = fit('Chandrima', Math.min(W * .2, H * .16)); o.font = `800 ${fs}px "Plus Jakarta Sans", sans-serif`; o.fillText('Chandrima', W / 2, H / 2 - fs * .55); o.fillText('Das', W / 2, H / 2 + fs * .6); }
+        else { fs = fit('Chandrima Das', Math.min(W * .115, H * .22)); o.font = `800 ${fs}px "Plus Jakarta Sans", sans-serif`; o.fillText('Chandrima Das', W / 2, H / 2); }
         const data = o.getImageData(0, 0, W, H).data, step = Math.max(3, Math.round(fs / 30));
         let all = [];
         for (let yy = 0; yy < H; yy += step) for (let xx = 0; xx < W; xx += step) if (data[(yy * W + xx) * 4 + 3] > 128) all.push([xx, yy]);
@@ -147,8 +149,19 @@
       card.style.setProperty('--cover', Math.min(1, Math.max(0, 1 - left / (innerHeight - top))).toFixed(3));
     });
   };
+  // The projects sit on a drum: as you scroll it turns, the current card faces
+  // you and the next one rolls up from below (phones, tablets and laptops alike).
+  const turnDrum = x => {
+    const R = track.clientHeight * .62;
+    panels.forEach((p, i) => {
+      const d = i - x, a = Math.abs(d), ang = Math.min(1.6, Math.max(-1.6, d)) * 68;
+      p.style.transform = `translateZ(${-R}px) rotateX(${-ang}deg) translateZ(${R}px)`;
+      p.style.opacity = (a > 1.2 ? 0 : 1 - a * .45).toFixed(3);
+      p.style.zIndex = 10 - Math.round(a * 4);
+    });
+  };
   const render = x => {
-    track.style.setProperty('--x', x.toFixed(4));
+    turnDrum(x);
     const w = svg.clientWidth, h = svg.clientHeight, hx = centre(x) * w;
     clipRect.setAttribute('width', hx);
     head.setAttribute('x1', hx); head.setAttribute('x2', hx); head.setAttribute('y1', 0); head.setAttribute('y2', h);
@@ -163,10 +176,9 @@
   };
   const update = () => {
     queued = false;
-    if (flat.matches || stack.matches) {
-      track.style.removeProperty('--x'); current = -1;
-      panels.forEach(p => p.inert = false);
-      if (stack.matches) updateStack(); else panels.forEach(p => p.style.removeProperty('--cover'));
+    if (flat.matches) {
+      current = -1;
+      panels.forEach(p => { p.inert = false; p.style.removeProperty('transform'); p.style.removeProperty('opacity'); p.style.removeProperty('z-index'); });
       return;
     }
     panels.forEach(p => p.style.removeProperty('--cover'));
@@ -176,7 +188,7 @@
   const ask = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
   const goTo = (i, smooth = true) => {
     const behavior = smooth ? 'smooth' : 'auto';
-    if (flat.matches || stack.matches) return panels[i].scrollIntoView({ behavior });
+    if (flat.matches) return panels[i].scrollIntoView({ behavior });
     scrollTo({ top: work.offsetTop + i * stepPx() + 2, behavior });
   };
   marks.forEach((m, i) => m.addEventListener('click', () => goTo(i)));
