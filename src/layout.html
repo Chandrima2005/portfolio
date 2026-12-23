@@ -22,8 +22,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
-<!-- pick light or dark before the page draws: a saved choice first, then the device setting -->
-<script>try{var t=localStorage.getItem('theme')}catch(e){}if(!t){var a=document.documentElement.getAttribute('data-theme');t=a==='dark'||a==='light'?a:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}if(t==='dark')document.documentElement.classList.add('dark')</script>
+<!-- the site opens in light mode; dark only if the visitor chose it before -->
+<script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>
 </head>
 <body>
 <!-- loading screen: dots fly in to form the name, then burst away (js/main.js) -->

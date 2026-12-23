@@ -151,12 +151,23 @@
   };
   // The projects sit on a drum: as you scroll it turns, the current card faces
   // you and the next one rolls up from below (phones, tablets and laptops alike).
+  const hintBox = document.querySelector('.pj-dots'), hintNext = document.querySelector('.pj-next');
+  hintBox.innerHTML = panels.map(() => '<i></i>').join('');
+  const hintDots = [...hintBox.children];
+  // the drum's radius only changes on resize, so it is read once, not every frame
+  let R = 0;
+  const measureDrum = () => { R = track.clientHeight * .62; };
+  new ResizeObserver(measureDrum).observe(track);
   const turnDrum = x => {
-    const R = track.clientHeight * .62;
+    if (!R) measureDrum();
     panels.forEach((p, i) => {
       const d = i - x, a = Math.abs(d), ang = Math.min(1.6, Math.max(-1.6, d)) * 68;
       p.style.transform = `translateZ(${-R}px) rotateX(${-ang}deg) translateZ(${R}px)`;
-      p.style.opacity = (a > 1.2 ? 0 : 1 - a * .45).toFixed(3);
+      // neighbours are seen only while the drum is turning; once a card settles
+      // they fade out completely, so no edge lines are left at the top or bottom
+      const op = Math.min(1, Math.max(0, 1 - (a - .08) / .72));
+      p.style.opacity = op.toFixed(3);
+      p.style.visibility = op < .01 ? 'hidden' : 'visible';
       p.style.zIndex = 10 - Math.round(a * 4);
     });
   };
@@ -171,6 +182,8 @@
       current = i;
       now.textContent = String(i + 1).padStart(2, '0');
       marks.forEach((m, k) => m.setAttribute('aria-current', k === i));
+      hintDots.forEach((d, k) => d.classList.toggle('on', k === i));
+      hintNext.textContent = i === n - 1 ? 'Scroll on for experience' : 'Scroll for the next project';
       panels.forEach((p, k) => p.inert = k !== i);
     }
   };

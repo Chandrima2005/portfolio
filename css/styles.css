@@ -520,7 +520,6 @@ h1,h2,h3{color:var(--ink);font-weight:700;letter-spacing:-.025em}
 @media (min-width:901px) and (min-height:501px) and (pointer:fine), (min-width:1367px) and (min-height:501px), (max-width:900px) and (min-height:501px), (pointer:coarse) and (max-width:1366px) and (min-height:501px){
   .panel{background:linear-gradient(150deg,color-mix(in srgb,var(--hue) 28%,#2a1a4e),#2a1a4e 62%)}
 }
-.scroll-cue{display:none!important}
 /* project section on white; only the cards carry colour */
 .work{background:#fff;color:var(--txt);box-shadow:0 10px 40px rgba(80,60,160,.08);border:1px solid rgba(106,70,245,.10)}
 .stage{background:none}
@@ -694,3 +693,105 @@ html.loading{overflow:hidden}
 .scope{display:none!important}
 .stage-in{grid-template-rows:auto minmax(0,1fr)!important}
 @media (max-width:900px) and (min-height:501px), (pointer:coarse) and (max-width:1366px) and (min-height:501px){.facts{display:none!important}}
+
+/* Résumé stays in the top bar on every screen; on phones it sits outside the menu */
+.bar-cv{display:none;order:1;align-items:center;min-height:38px;padding:0 14px;border-radius:999px;background:var(--vio);color:#fff;font-size:13.5px;font-weight:600;text-decoration:none;white-space:nowrap}
+.dark .bar-cv{background:#6a46f5}
+@media (max-width:860px){
+  .bar-cv{display:inline-flex}
+  #nav .nav-cv{display:none}
+  .bar-in{gap:8px}
+  /* smaller light/dark switch on phones */
+  .theme-btn{height:34px;padding:2px}
+  .theme-btn svg{width:28px;height:28px;padding:6px}
+  .theme-btn::before{left:2px;top:2px;width:28px;height:28px}
+  .dark .theme-btn::before{transform:translateX(30px)}
+  .menu-btn{width:38px;height:38px;border-radius:10px}
+  .menu-btn i{width:16px}
+}
+@media (max-width:360px){.brand{font-size:15px}.bar-cv{padding:0 11px;font-size:13px}}
+.brand{white-space:nowrap}@media (max-width:340px){.brand{font-size:14px}.bar-in{gap:6px}.bar-cv{padding:0 10px;font-size:12.5px;min-height:34px}}
+
+/* ---- Phones and tablets: cards laid out like the demo ----
+   Screenshot first, edge to edge, with the project number in a badge; it fades
+   into the card, and the name, description and button sit underneath. */
+@media (max-width:900px) and (min-height:501px), (pointer:coarse) and (max-width:1366px) and (min-height:501px){
+  .track{counter-reset:pj}
+  .panel{counter-increment:pj;display:flex!important;flex-direction:column;gap:0;padding:0!important;border-radius:24px;background:linear-gradient(160deg,color-mix(in srgb,var(--hue) 30%,#241d55),#241d55 62%)}
+  .card-side{order:-1;position:relative;flex:1;min-height:0;width:100%!important;padding:0!important;margin:0;border:0!important;border-radius:0;background:none!important;overflow:hidden}
+  .card-side::before{content:"0" counter(pj);position:absolute;z-index:2;top:14px;left:14px;padding:4px 11px;border-radius:999px;background:var(--hue);color:#1c1733;font-size:12px;font-weight:700}
+  .card-side::after{content:"";position:absolute;left:0;right:0;bottom:0;height:45%;background:linear-gradient(transparent,#241d55);pointer-events:none}
+  .shot{position:absolute!important;inset:0;border:0!important;border-radius:0!important;box-shadow:none!important;background:none}
+  .shot img{position:absolute;inset:0;width:100%;height:100%!important;max-height:none!important;aspect-ratio:auto!important;object-fit:cover;object-position:top}
+  .card-info{flex:none;position:relative;z-index:1;padding:0 22px 22px;margin-top:-30px}
+  .panel .kind{display:block!important;margin:0 0 6px;font-size:12.5px}
+  .panel .desc{display:block!important;margin-top:10px;font-size:14px;line-height:1.5}
+  .go{margin-top:14px}
+}
+@media (max-width:900px) and (max-height:700px) and (min-height:501px){.panel .desc{font-size:13px}.panel .kind{display:none!important}}
+/* phones and tablets: like the demo, the cards sit straight on the lavender page,
+   with no white box around the section */
+@media (max-width:900px) and (min-height:501px), (pointer:coarse) and (max-width:1366px) and (min-height:501px){
+  .work,.dark .work{background:transparent!important;border:0!important;box-shadow:none!important;margin:0!important;border-radius:0!important}
+  .panel{box-shadow:0 24px 50px rgba(30,20,80,.28)!important}
+}
+/* phones and tablets: a shorter screenshot so the name leads the card */
+@media (max-width:900px) and (min-height:501px), (pointer:coarse) and (max-width:1366px) and (min-height:501px){
+  .card-side{flex:0 0 auto;height:clamp(110px,30%,240px)}
+  .card-side::after{height:60%}
+  .card-info{flex:1;display:flex;flex-direction:column;justify-content:center;margin-top:-22px;padding-bottom:24px}
+  .panel h3 .t1{font-size:clamp(38px,12vw,58px)}
+  .panel h3 .t2{font-size:clamp(24px,7.4vw,34px)}
+  #index h3 .t1,#construction-copilot h3 .t1{font-size:clamp(34px,10.6vw,52px)}
+  .go{align-self:flex-start}
+}
+@media (max-width:900px) and (max-height:700px) and (min-height:501px){
+  .panel h3 .t1{font-size:clamp(32px,10vw,44px)}#index h3 .t1,#construction-copilot h3 .t1{font-size:clamp(28px,9vw,40px)}
+  .panel h3 .t2{font-size:clamp(21px,6.4vw,28px)}
+}
+/* phones and tablets: name first, then the screenshot, then the description and link */
+@media (max-width:900px) and (min-height:501px), (pointer:coarse) and (max-width:1366px) and (min-height:501px){
+  .panel{padding:22px 20px 22px!important;gap:0}
+  .card-info{display:contents}
+  .panel .kind{order:1;margin:0 0 6px}
+  .panel h3{order:2;margin-bottom:14px}
+  .card-side{order:3;flex:1 1 auto;height:auto;min-height:90px;max-height:240px;border-radius:14px!important;overflow:hidden;border:1px solid rgba(255,255,255,.14)!important}
+  .card-side::after{display:none}
+  .card-side::before{top:10px;left:10px}
+  .panel .desc{order:4;margin-top:14px}
+  .go{order:5;margin-top:14px}
+}
+@media (max-width:900px) and (min-height:501px), (pointer:coarse) and (max-width:1366px) and (min-height:501px){.panel{text-align:left;align-items:stretch}.panel h3 .t1,.panel h3 .t2{margin-left:0}}
+
+/* "Scroll to see more": phones only, a small grey label over a thin line,
+   pinned to the bottom of the first screen; hidden on tablets and laptops */
+.scroll-cue{display:none!important}
+@media (max-width:760px){
+  .scroll-cue{display:flex!important;position:sticky;bottom:12px;z-index:5;flex-direction:column;align-items:center;gap:6px;width:max-content;margin:16px auto 0;padding:0;background:none;box-shadow:none;font-size:12px;font-weight:500;letter-spacing:.04em;color:var(--mut);text-decoration:none}
+  .scroll-cue span{display:block;width:1px;height:26px;background:linear-gradient(var(--mut),transparent);animation:cueline 2.4s ease-in-out infinite;transform-origin:top}
+}
+@keyframes cueline{0%{transform:scaleY(0);opacity:0}40%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
+
+/* phones and tablets: dots and a short line under the drum show there is more */
+.pj-hint{display:none}
+@media (max-width:900px) and (min-height:501px), (pointer:coarse) and (max-width:1366px) and (min-height:501px){
+  .stage-in{grid-template-rows:auto minmax(0,1fr) auto!important}
+  .pj-hint{display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:12px}
+  .pj-dots{display:flex;gap:7px}
+  .pj-dots i{width:7px;height:7px;border-radius:50%;background:rgba(106,70,245,.25);transition:all .25s}
+  .pj-dots i.on{width:22px;border-radius:4px;background:var(--vio)}
+  .pj-next{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--mut)}
+  .pj-next::after{content:"";width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);animation:nudge 1.6s ease-in-out infinite}
+}
+@keyframes nudge{50%{transform:rotate(45deg) translate(2px,0)}}
+
+/* smoother scrolling: no fixed background (it repaints the whole page on every
+   scroll on phones), no mask over the turning drum, lighter card shadows, and no
+   screenshot scroll-on-hover (screenshots now show just the top of each site) */
+body,.dark body{background-attachment:scroll}
+@media (min-height:501px){.viewport{-webkit-mask-image:none;mask-image:none}}
+.panel{box-shadow:none!important}
+.shot:hover img{object-position:top}
+.shot img{transition:none}
+/* very short phones: the description gives way so the button stays in the card */
+@media (max-width:900px) and (max-height:600px) and (min-height:501px){.panel .desc{display:none!important}}
