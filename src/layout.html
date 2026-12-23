@@ -20,6 +20,8 @@
 <script>try{var t=localStorage.getItem('theme')}catch(e){}if(!t){var a=document.documentElement.getAttribute('data-theme');t=a==='dark'||a==='light'?a:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}if(t==='dark')document.documentElement.classList.add('dark')</script>
 </head>
 <body>
+<!-- loading screen: dots fly in to form the name, then burst away (js/main.js) -->
+<div id="loader" aria-hidden="true"><canvas id="ldCv"></canvas><p class="ld-sub">Portfolio · 2026</p></div>
 
 <!-- include: partials/header.html -->
 

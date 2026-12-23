@@ -1,6 +1,79 @@
 // Behaviours: the phone menu, copying the email address, the pinned project
 // stage with its signal trace, and old paths.
 {
+  // ---- Loading screen -------------------------------------------------------
+  // Dots float in and settle into the name as a line sweeps across it with the
+  // percentage, then the name bursts and the page shows. About 1.6 s in all.
+  {
+    const box = document.getElementById('loader');
+    const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!box) {} else if (quiet) { box.remove(); } else {
+      const root = document.documentElement; root.classList.add('loading');
+      const cv = document.getElementById('ldCv'), x = cv.getContext('2d');
+      const d = Math.min(devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight;
+      cv.width = Math.round(W * d); cv.height = Math.round(H * d); x.setTransform(d, 0, 0, d, 0, 0);
+      const dark = root.classList.contains('dark');
+      const A = dark ? [155, 130, 255] : [106, 70, 245], B = dark ? [127, 208, 255] : [42, 159, 214];
+      const GREY = dark ? 'rgba(154,147,189,' : 'rgba(122,117,150,', LINE = dark ? '#9b82ff' : '#6a46f5', TXT = dark ? '#f1eefc' : '#1c1733';
+      let pts = [], minX = 0, maxX = 1, minY = 0, maxY = 1;
+      const build = () => {
+        const off = document.createElement('canvas'), o = off.getContext('2d'); off.width = W; off.height = H;
+        o.fillStyle = '#000'; o.textAlign = 'center'; o.textBaseline = 'middle';
+        let fs;
+        if (W < 700) { fs = Math.min(W * .2, H * .16); o.font = `800 ${fs}px "Plus Jakarta Sans", sans-serif`; o.fillText('Chandrima', W / 2, H / 2 - fs * .55); o.fillText('Das', W / 2, H / 2 + fs * .6); }
+        else { fs = Math.min(W * .115, H * .22); o.font = `800 ${fs}px "Plus Jakarta Sans", sans-serif`; o.fillText('Chandrima Das', W / 2, H / 2); }
+        const data = o.getImageData(0, 0, W, H).data, step = Math.max(3, Math.round(fs / 30));
+        let all = [];
+        for (let yy = 0; yy < H; yy += step) for (let xx = 0; xx < W; xx += step) if (data[(yy * W + xx) * 4 + 3] > 128) all.push([xx, yy]);
+        for (let i = all.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [all[i], all[k]] = [all[k], all[i]]; }
+        all = all.slice(0, W < 700 ? 1100 : 2200);
+        minX = Infinity; maxX = -Infinity; minY = Infinity; maxY = -Infinity;
+        all.forEach(([a, b]) => { minX = Math.min(minX, a); maxX = Math.max(maxX, a); minY = Math.min(minY, b); maxY = Math.max(maxY, b); });
+        pts = all.map(([tx, ty]) => {
+          const u = (tx - minX) / Math.max(1, maxX - minX), ang = Math.random() * 6.283, rr = 60 + Math.random() * Math.max(W, H) * .32;
+          const col = A.map((c, k) => Math.round(c + (B[k] - c) * u));
+          return { tx, ty, u, sx: tx + Math.cos(ang) * rr, sy: ty + Math.sin(ang) * rr * .7, ph: Math.random() * 6.283, r: step * .42 + Math.random() * step * .2,
+            c: `rgb(${col})`, vx: (tx - W / 2) * (.6 + Math.random()), vy: (ty - H / 2) * (.6 + Math.random()) - 80 * Math.random() };
+        });
+      };
+      const START = .1, SWEEP = .9, HOLD = 1.15, END = 1.6, FLY = .3;
+      const ease3 = v => 1 - (1 - v) ** 3, cl = (v, a, b) => Math.min(b, Math.max(a, v));
+      let t0 = 0, out = false;
+      const finish = () => { if (out) return; out = true; root.classList.remove('loading'); box.classList.add('out'); setTimeout(() => box.remove(), 500); };
+      const frame = now => {
+        if (!t0) { t0 = now; build(); }
+        const t = (now - t0) / 1000; x.clearRect(0, 0, W, H);
+        const f = cl((t - START) / SWEEP, 0, 1), su = 1 - (1 - f) ** 1.4, scanX = minX + su * (maxX - minX);
+        if (t > HOLD) finish();
+        for (const p of pts) {
+          let px, py, al, col;
+          if (t < HOLD) {
+            const land = START + SWEEP * (1 - (1 - p.u) ** (1 / 1.4)), e = ease3(cl((t - (land - FLY)) / FLY, 0, 1));
+            const fx = p.sx + Math.sin(t * 1.3 + p.ph) * 10, fy = p.sy + Math.cos(t * 1.1 + p.ph) * 10;
+            px = fx + (p.tx - fx) * e; py = fy + (p.ty - fy) * e;
+            if (e >= 1) { al = 1; col = p.c; } else { al = .18 + .5 * e; col = null; }
+          } else { const b = (t - HOLD) / (END - HOLD), eb = b * b; px = p.tx + p.vx * eb; py = p.ty + p.vy * eb; al = 1 - b; col = p.c; }
+          if (al <= 0) continue;
+          x.fillStyle = col || GREY + al.toFixed(2) + ')'; x.globalAlpha = col ? al : 1;
+          x.beginPath(); x.arc(px, py, p.r, 0, 6.283); x.fill();
+        }
+        x.globalAlpha = 1;
+        if (t < HOLD) {
+          const top = minY - 46, bot = maxY + 34, g = x.createLinearGradient(0, top, 0, bot);
+          g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.2, LINE); g.addColorStop(.8, LINE); g.addColorStop(1, 'rgba(0,0,0,0)');
+          x.shadowColor = LINE; x.shadowBlur = 14; x.fillStyle = g; x.fillRect(scanX - 1, top, 2, bot - top); x.shadowBlur = 0;
+          x.font = '700 13px "Plus Jakarta Sans", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'bottom';
+          x.fillStyle = f >= 1 ? LINE : TXT;
+          x.fillText(f >= 1 ? 'READY' : String(Math.floor(su * 100)).padStart(3, '0') + '%', cl(scanX, minX + 24, maxX - 24), top - 6);
+        }
+        if (t < END) requestAnimationFrame(frame);
+      };
+      // wait for the name's font (at most 0.6 s) so the dots draw the right letters
+      Promise.race([document.fonts.load('800 40px "Plus Jakarta Sans"'), new Promise(r => setTimeout(r, 600))]).then(() => requestAnimationFrame(frame));
+      setTimeout(finish, 3500); // never leave the page covered
+    }
+  }
+
   const btn = document.getElementById('menuBtn');
   const nav = document.getElementById('nav');
   const setMenu = open => { nav.classList.toggle('open', open); btn.setAttribute('aria-expanded', open); btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); };

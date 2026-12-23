@@ -16,7 +16,7 @@ src/
   partials/
     header.html         ← top bar: section links, light/dark switch, phone menu
 css/styles.css          ← all styling, including dark mode
-js/main.js              ← all behaviour (project scrolling, phone card stack, menu, theme switch)
+js/main.js              ← all behaviour (loading screen, project scrolling, phone card stack, menu, theme switch)
 vercel.json             ← sends clean paths like /projects to index.html
 serve.py                ← local preview server that does the same
 assets/images/          ← project screenshots

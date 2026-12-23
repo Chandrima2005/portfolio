@@ -652,3 +652,13 @@ html.theming .theme-btn::before{transition:transform .35s cubic-bezier(.4,0,.2,1
    the italic line under it is white */
 .panel h3 .t1{background:linear-gradient(100deg,var(--hue) 0%,color-mix(in srgb,var(--hue) 55%,#fff) 40%,#fff 75%,#fff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .panel h3 .t2{color:#fff}
+
+/* ---- Loading screen ---- */
+#loader{position:fixed;inset:0;z-index:300;background:linear-gradient(160deg,#efe9ff 0%,#f7f3ff 35%,#e8f5ff 70%,#eafbf6 100%);transition:opacity .45s ease}
+.dark #loader{background:linear-gradient(160deg,#120d26 0%,#171034 40%,#0f1630 75%,#0d1a22 100%)}
+#loader.out{opacity:0;pointer-events:none}
+#ldCv{position:absolute;inset:0;width:100%;height:100%}
+.ld-sub{position:absolute;left:0;right:0;bottom:16%;margin:0;text-align:center;font-size:13px;font-weight:600;letter-spacing:.16em;color:var(--mut);animation:ldSub .4s ease .5s both}
+@keyframes ldSub{from{opacity:0;transform:translateY(6px)}}
+html.loading{overflow:hidden}
+@media (prefers-reduced-motion:reduce){#loader{display:none}}
