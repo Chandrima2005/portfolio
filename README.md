@@ -6,25 +6,28 @@
 index.html              ← the built site (this is what gets deployed)
 build.py                ← merges the files in src/ into index.html
 src/
-  layout.html           ← page skeleton: <head>, fonts, and the include order
+  layout.html           ← page skeleton: <head>, fonts, light/dark start-up, include order
   sections/
-    home.html           ← full-screen pages, one per scroll: intro with a "Currently" panel, then the files below
-    projects.html       ← all five projects on one page, 3 x 2 grid (/projects)
-    project-details.html← one page per project (/projects/gradient-atlas, /projects/index, ...)
-    experience.html     ← timelines for work + research and education (/experience, /education)
-    skills.html         ← animated skills deck and tools marquee (/skills)
-    contact.html        ← contact rows and footer (/contact)
+    home.html           ← intro: name, summary, links and the "Currently" card
+    projects.html       ← the five project cards and the waveform under them (/projects)
+    experience.html     ← experience and education, each as a row of dated cards (/experience, /education)
+    skills.html         ← skills, one row per group (/skills)
+    contact.html        ← contact card and footer (/contact)
   partials/
-    loader.html         ← falling-letters loading screen
-    header.html         ← top bar: section links and the Menu button
-    menu.html           ← full-screen menu
-    effects.html        ← custom cursor, page-transition curtain, 3D background canvas
-css/styles.css          ← all styling
-js/main.js              ← all behaviour (page scrolling, routing, 3D background, animations)
+    header.html         ← top bar: section links, light/dark switch, phone menu
+css/styles.css          ← all styling, including dark mode
+js/main.js              ← all behaviour (project scrolling, phone card stack, menu, theme switch)
 vercel.json             ← sends clean paths like /projects to index.html
 serve.py                ← local preview server that does the same
 assets/images/          ← project screenshots
+assets/favicon.svg      ← browser tab icon
 ```
+
+On laptops the project section stays in place while you scroll and a playhead
+moves along the waveform from one project to the next. On phones and tablets
+the projects are cards that stack as you scroll.
+
+The previous design is kept on the `old-site` branch.
 
 ## Making a change
 

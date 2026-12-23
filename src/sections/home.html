@@ -1,56 +1,23 @@
-<!-- HOME: full-screen pages. Scrolling, swiping or the arrow keys move one whole page at a time,
-     and the address bar follows: /, /projects, /experience, /education, /skills, /contact -->
-<div class="view" data-view="home" data-label="Home" data-title="Chandrima Das · ML, Computer Vision & Signal Processing">
-  <section id="journey" aria-label="Chandrima Das">
-    <div class="stage" id="track">
-      <section class="pg pg-intro" id="home" data-label="Home">
-        <div class="wrap hero-grid">
-          <div class="hero-main">
-            <p class="hello"><span>Hi, I'm</span></p>
-            <h1 class="big-name" id="homeH" tabindex="-1"><span class="ln"><span>Chandrima</span></span><span class="ln"><span>Das</span></span></h1>
-            <p class="lede reveal-up d1">A data scientist with a background in <strong>electronics and communication engineering</strong>. I build machine learning, signal processing and LLM tools, and I ship each one as something you can open and use.</p>
-            <div class="cta reveal-up d2">
-              <a class="btn primary" href="/projects" data-cursor-hover>See my projects</a>
-              <a class="btn" href="mailto:daschandrima2005@gmail.com" data-cursor-hover>Email me</a>
-              <a class="btn ghost" href="/assets/docs/Chandrima-Das-Resume.pdf" data-cv data-cursor-hover>View résumé</a>
-            </div>
-          </div>
-          <!-- CURRENTLY: two rows; the highlight moves from one to the next, hovering a row holds it -->
-          <aside class="now reveal-up d2" id="now" aria-labelledby="nowH">
-            <p class="now-h" id="nowH"><span class="is-live" aria-hidden="true"></span>Currently</p>
-            <ol class="now-rows">
-              <li class="now-row on" style="--c:var(--cyan)">
-                <span class="now-no" aria-hidden="true">01</span>
-                <div class="now-txt"><small>Studying</small><b>M.Tech, Robotics &amp; AI</b><span>Indian Institute of Technology Guwahati</span></div>
-                <span class="now-when">2026 –</span>
-                <i class="now-bar" aria-hidden="true"></i>
-              </li>
-              <li class="now-row" style="--c:var(--violet)">
-                <span class="now-no" aria-hidden="true">02</span>
-                <div class="now-txt"><small>Working</small><b>Junior Data Scientist</b><span>Calsoft</span></div>
-                <span class="now-when">Dec 2025 –</span>
-                <i class="now-bar" aria-hidden="true"></i>
-              </li>
-            </ol>
-          </aside>
-        </div>
-        <a class="is-scroll reveal-up d3" href="/projects" data-cursor-hover><span class="is-mouse" aria-hidden="true"><i></i></span><b>Scroll to explore</b><span class="is-chev" aria-hidden="true"><i></i><i></i></span></a>
-      </section>
-
-<!-- include: sections/projects.html -->
-<!-- include: sections/experience.html -->
-<!-- include: sections/skills.html -->
-
-<!-- include: sections/contact.html -->
+<!-- INTRO: who I am, links, and a one-line card of what I'm doing now -->
+<section class="hero" id="home" aria-labelledby="name">
+  <div class="wrap tiles">
+    <div class="tile t-me block">
+      <h1 id="name">Chandrima Das</h1>
+      <p class="role">Data Scientist · ML, signal processing &amp; LLM systems</p>
+      <p class="lede">I take problems from raw data to working tools, and ship each one as a web app you can open. Junior Data Scientist at Calsoft and M.Tech student in Robotics &amp; AI at IIT Guwahati.</p>
+      <div class="hero-links">
+        <a class="primary" href="#projects">View projects</a>
+        <a href="assets/docs/Chandrima-Das-Resume.pdf" target="_blank" rel="noopener">Résumé</a>
+        <a href="#contact">Contact</a>
+      </div>
     </div>
-
-    <nav class="dots" id="dots" aria-label="Pages">
-      <a href="/"><span>Intro</span></a>
-      <a href="/projects"><span>Projects</span></a>
-      <a href="/experience"><span>Experience</span></a>
-      <a href="/education"><span>Education</span></a>
-      <a href="/skills"><span>Skills</span></a>
-      <a href="/contact"><span>Contact</span></a>
-    </nav>
-  </section>
-</div>
+    <div class="tile t-now block">
+      <h2>Currently</h2>
+      <dl>
+        <div><dt>Studying</dt><dd><b>M.Tech, Robotics &amp; AI</b>IIT Guwahati</dd></div>
+        <div><dt>Working</dt><dd><b>Junior Data Scientist</b>Calsoft</dd></div>
+        <div><dt>Writing</dt><dd><b>ML for neutron &amp; gamma-ray signals</b>Manuscript with SINP</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
