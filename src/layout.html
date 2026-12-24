@@ -27,6 +27,28 @@
 </head>
 <body>
 <!-- loading screen: dots fly in to form the name, then burst away (js/main.js) -->
+<!-- ID card: after the loading screen it falls in on a lanyard and swings to rest;
+     it can be grabbed and swung, and a tap sends it back up (js/main.js) -->
+<div id="idc" class="idc" aria-hidden="true">
+  <div class="hang">
+    <div class="strap"><span>CHANDRIMA DAS · DATA SCIENTIST · CHANDRIMA DAS · DATA SCIENTIST ·</span></div>
+    <div class="clip"></div>
+    <button class="idcard" type="button" aria-label="Close the ID card and view the site">
+      <span class="id-hole"></span>
+      <span class="id-top">Data Scientist</span>
+      <span class="id-av"><img src="assets/images/chandrima.jpg" alt="Chandrima Das" width="240" height="240" draggable="false"></span>
+      <span class="id-name">Chandrima Das</span>
+      <span class="id-role">ML · Signal processing · LLM systems</span>
+      <span class="id-rows">
+        <span><i>Studying</i><b>M.Tech, Robotics &amp; AI</b><em>IIT Guwahati</em></span>
+        <span><i>Working</i><b>Junior Data Scientist</b><em>Calsoft</em></span>
+      </span>
+      <span class="id-bar" aria-hidden="true"></span>
+      <span class="id-url">chandrima-das.com</span>
+    </button>
+  </div>
+  <p class="idc-hint">Grab the card to swing it, or tap to continue</p>
+</div>
 <div id="loader" aria-hidden="true"><canvas id="ldCv"></canvas></div>
 
 <!-- include: partials/header.html -->
