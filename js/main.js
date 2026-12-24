@@ -341,6 +341,51 @@
     }
   }
 
+  // ---- Education: a year dial -----------------------------------------------------
+  // Built from the plain list (newest first), shown oldest first: a big year rolls as
+  // you scroll and the details beside it change. Only on tall enough screens.
+  {
+    const sec = document.querySelector('.ed'), list = sec && sec.querySelector('.path');
+    if (list) {
+      const E = [...list.children].reverse().map(li => ({
+        y: li.dataset.y, lv: li.dataset.lv, c: li.dataset.c || '#6a46f5',
+        yr: li.querySelector('.yr').textContent.trim().replace(/–$/, '– now'),
+        t: li.querySelector('h3').innerHTML, s: li.querySelector('.org').textContent, g: li.querySelector('.grade').textContent
+      }));
+      const n = E.length, wrap = document.createElement('div');
+      wrap.className = 'yd'; wrap.setAttribute('aria-hidden', 'true');
+      wrap.innerHTML = `<div class="yd-years"><div class="yd-col">${E.map(e => `<span style="--c:${e.c}">${e.y}</span>`).join('')}</div></div>
+        <div class="yd-side"><div class="yd-info">${E.map(e => `<div class="yd-i" style="--c:${e.c}"><span class="yd-lv">${e.lv} · ${e.yr}</span><h3>${e.t}</h3><p>${e.s}</p><b>${e.g}</b></div>`).join('')}</div>
+        <p class="yd-hint"><span class="yd-dots">${E.map(() => '<i></i>').join('')}</span><span class="yd-say">Scroll to move through the years</span></p></div>`;
+      list.after(wrap);
+      const col = wrap.querySelector('.yd-col'), items = [...wrap.querySelectorAll('.yd-i')], dots = [...wrap.querySelectorAll('.yd-dots i')], say = wrap.querySelector('.yd-say');
+      const tall = matchMedia('(min-height: 520px)');
+      const cl = (v, a, b) => Math.min(b, Math.max(a, v));
+      const hold = s => { const i = Math.floor(s), f = s - i, t = cl((f - .35) / .65, 0, 1); return i + t * t * (3 - 2 * t); };
+      let q = false, cur = -1;
+      const turn = () => {
+        q = false;
+        sec.classList.toggle('on', tall.matches);
+        if (!tall.matches) return;
+        const span = sec.offsetHeight - innerHeight;
+        const x = hold(cl(-sec.getBoundingClientRect().top / (span / (n - 1)), 0, n - 1));
+        col.style.transform = `translate3d(0,${(-x * col.firstElementChild.offsetHeight).toFixed(1)}px,0)`;
+        const c = Math.round(x);
+        if (c !== cur) {
+          cur = c;
+          items.forEach((d, i) => d.classList.toggle('on', i === c)); dots.forEach((d, i) => d.classList.toggle('on', i === c));
+          say.textContent = c === n - 1 ? 'Keep scrolling for Skills' : 'Scroll to move through the years';
+        }
+      };
+      const ask = () => { if (!q) { q = true; requestAnimationFrame(turn); } };
+      sec.style.setProperty('--n', n);
+      addEventListener('scroll', ask, { passive: true });
+      addEventListener('resize', ask);
+      tall.addEventListener('change', ask);
+      turn();
+    }
+  }
+
   // ---- ID card on a lanyard ---------------------------------------------------
   // After the loading screen the card falls in on its strap, tilted, and swings to
   // rest like a real pass. It can be grabbed and swung; a tap (or Escape) sends it

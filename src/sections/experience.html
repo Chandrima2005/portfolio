@@ -36,44 +36,48 @@
   </div>
 </section>
 
-<!-- EDUCATION: a path from IIT back to school, newest first, each step with its result -->
-<section class="sec" id="education" aria-labelledby="educationH">
-  <div class="wrap">
-    <h2 class="sec-h" id="educationH">Education</h2>
-    <p class="sec-sub">From school to IIT Guwahati, most recent first.</p>
-    <ol class="path">
-      <li class="here">
-        <span class="yr">2026 –</span>
-        <div class="step">
-          <h3>M.Tech, Robotics &amp; Artificial Intelligence</h3>
-          <p class="org">Indian Institute of Technology Guwahati</p>
-          <p class="grade">Ongoing</p>
-        </div>
-      </li>
-      <li>
-        <span class="yr">2022 – 26</span>
-        <div class="step">
-          <h3>B.Tech, Electronics &amp; Communication Engineering</h3>
-          <p class="org">RCC Institute of Information Technology</p>
-          <p class="grade">CGPA 8.2</p>
-        </div>
-      </li>
-      <li>
-        <span class="yr">2022</span>
-        <div class="step">
-          <h3>Higher Secondary (WBCHSE), PCMB</h3>
-          <p class="org">Bethune Collegiate School</p>
-          <p class="grade">92%</p>
-        </div>
-      </li>
-      <li>
-        <span class="yr">2020</span>
-        <div class="step">
-          <h3>Secondary (WBBSE)</h3>
-          <p class="org">Bethune Collegiate School</p>
-          <p class="grade">93%</p>
-        </div>
-      </li>
-    </ol>
+<!-- EDUCATION: on tall enough screens js/main.js turns the list below into a year dial:
+     a big year rolls as you scroll and the details beside it change. Otherwise it
+     stays a plain path of cards, newest first. -->
+<section class="sec ed" id="education" aria-labelledby="educationH">
+  <div class="ed-pin">
+    <div class="wrap">
+      <h2 class="sec-h" id="educationH">Education</h2>
+      <p class="sec-sub">From school to IIT Guwahati.</p>
+      <ol class="path">
+        <li class="here" data-y="Now" data-lv="Postgraduate" data-c="#6a46f5">
+          <span class="yr">2026 –</span>
+          <div class="step">
+            <h3>M.Tech, Robotics &amp; Artificial Intelligence</h3>
+            <p class="org">Indian Institute of Technology Guwahati</p>
+            <p class="grade">Ongoing</p>
+          </div>
+        </li>
+        <li data-y="2026" data-lv="Undergraduate" data-c="#2a9fd6">
+          <span class="yr">2022 – 26</span>
+          <div class="step">
+            <h3>B.Tech, Electronics &amp; Communication Engineering</h3>
+            <p class="org">RCC Institute of Information Technology</p>
+            <p class="grade">CGPA 8.2</p>
+          </div>
+        </li>
+        <li data-y="2022" data-lv="Higher Secondary" data-c="#e0457b">
+          <span class="yr">2022</span>
+          <div class="step">
+            <h3>Higher Secondary (WBCHSE), PCMB</h3>
+            <p class="org">Bethune Collegiate School</p>
+            <p class="grade">92%</p>
+          </div>
+        </li>
+        <li data-y="2020" data-lv="Secondary" data-c="#d98a1c">
+          <span class="yr">2020</span>
+          <div class="step">
+            <h3>Secondary (WBBSE)</h3>
+            <p class="org">Bethune Collegiate School</p>
+            <p class="grade">93%</p>
+          </div>
+        </li>
+      </ol>
+    </div>
   </div>
 </section>
