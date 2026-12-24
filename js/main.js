@@ -350,38 +350,60 @@
     if (idc) {
       const hang = idc.querySelector('.hang'), card = idc.querySelector('.idcard'), strap = idc.querySelector('.strap');
       const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      // The strap is drawn as a soft ribbon (SVG) from above the screen to the clip,
+      // so it bends as the card swings. Clip and card hang from its lower end.
+      const dangle = document.createElement('div'); dangle.className = 'dangle';
+      dangle.append(idc.querySelector('.clip'), card); hang.append(dangle);
+      const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('class', 'lan'); svg.setAttribute('aria-hidden', 'true');
+      svg.innerHTML = `<defs><linearGradient id="lanG" gradientUnits="userSpaceOnUse" x1="0" y1="-400" x2="0" y2="300"><stop offset="0" stop-color="#ff9f43"/><stop offset=".55" stop-color="#e0457b"/><stop offset="1" stop-color="#6a46f5"/></linearGradient></defs>
+        <path class="lan-e" fill="none" stroke="rgba(40,10,60,.35)" stroke-width="48" stroke-linecap="butt"/>
+        <path id="lanP" class="lan-r" fill="none" stroke="url(#lanG)" stroke-width="44" stroke-linecap="butt"/>
+        <path class="lan-s" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="10" stroke-linecap="butt"/>
+        <text dy="4"><textPath href="#lanP" startOffset="0">${'CHANDRIMA DAS · DATA SCIENTIST · '.repeat(4)}</textPath></text>`;
+      hang.prepend(svg);
+      const paths = [...svg.querySelectorAll('path')];
       let shown = false, gone = false, raf = 0, last = 0;
       // y: drop offset; a1: strap angle; a2: card angle on its clip (radians)
       let y = 0, vy = 0, a1 = 0, w1 = 0, a2 = 0, w2 = 0, ry = 0, wy = 0, drag = null, moved = false;
-      const len = () => hang.offsetHeight * .62;
+      const TOP = 400;                                   // the strap starts this far above
+      const L = () => strap.offsetHeight + TOP;          // pendulum length
       const draw = () => {
-        hang.style.transform = `translate3d(0,${y.toFixed(1)}px,0) rotate(${a1.toFixed(4)}rad)`;
+        const l = L(), ax = 0, ay = y - TOP;              // anchor, relative to the hang's top centre
+        const sx = Math.sin(a1), cy = Math.cos(a1);
+        const ex = ax + l * sx, ey = ay + l * cy;          // lower end of the strap (top of the clip)
+        const lag = Math.max(-60, Math.min(60, -w1 * 26)); // the ribbon trails behind a swing
+        const c1x = ax, c1y = ay + l * .55, c2x = ex - sx * l * .22 + lag, c2y = ey - cy * l * .22;
+        const d = `M${ax} ${ay.toFixed(1)}C${c1x} ${c1y.toFixed(1)} ${c2x.toFixed(1)} ${c2y.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`;
+        paths.forEach(p => p.setAttribute('d', d));
+        const hs = strap.offsetHeight;
+        // the clip turns with the end of the ribbon
+        const endA = Math.atan2(ex - c2x, ey - c2y);
+        dangle.style.transform = `translate3d(${ex.toFixed(1)}px,${(ey - hs).toFixed(1)}px,0) rotate(${(-endA).toFixed(4)}rad)`;
         const tilt = Math.max(-18, Math.min(18, w1 * 9));
         card.style.transform = `rotate(${a2.toFixed(4)}rad) rotateY(${(ry + tilt).toFixed(2)}deg)`;
-        // the shine on the card slides as it turns and swings
         card.style.setProperty('--sx', `${(50 + a1 * 140 + (ry % 360) / 4).toFixed(1)}%`);
-        strap.style.transform = `scaleY(${(1 + Math.max(0, y) / 160).toFixed(3)})`;
       };
       const step = t => {
         const dt = Math.min(.033, (t - (last || t)) / 1000) || .016; last = t;
         if (!drag) {
           vy += (-230 * y - 8 * vy) * dt; y += vy * dt;
           wy += (-38 * ry - 5.2 * wy) * dt; ry += wy * dt;
-          const al1 = -(2600 / len()) * Math.sin(a1) - .9 * w1;
+          const al1 = -(4200 / L()) * Math.sin(a1) - .9 * w1;
           w1 += al1 * dt; a1 += w1 * dt;
           w2 += (-70 * a2 - 5.5 * w2 - .55 * al1) * dt; a2 += w2 * dt;
         } else {
           w2 += (-70 * a2 - 5.5 * w2) * dt; a2 += w2 * dt;
         }
         draw();
-        const still = !drag && Math.abs(y) < .3 && Math.abs(vy) < .3 && Math.abs(a1) < .002 && Math.abs(w1) < .002 && Math.abs(a2) < .002 && Math.abs(w2) < .002 && Math.abs(ry) < .05 && Math.abs(wy) < .05;
+        const still = !drag && Math.abs(y) < .3 && Math.abs(vy) < .3 && Math.abs(a1) < .001 && Math.abs(w1) < .002 && Math.abs(a2) < .002 && Math.abs(w2) < .002 && Math.abs(ry) < .05 && Math.abs(wy) < .05;
         raf = still || gone ? 0 : requestAnimationFrame(step);
-        if (still) { y = a1 = a2 = ry = 0; draw(); }
+        if (still) { y = a1 = a2 = ry = w1 = 0; draw(); }
       };
       const run = () => { if (!raf && !gone) { last = 0; raf = requestAnimationFrame(step); } };
       const show = () => {
         if (shown) return; shown = true;
-        if (!quiet) { y = -innerHeight * 1.15; vy = 900; a1 = .75; a2 = -.5; ry = -85; }
+        if (!quiet) { y = -innerHeight * 1.15; vy = 900; a1 = .32; a2 = -.5; ry = -85; }
         draw();
         idc.classList.add('in'); idc.setAttribute('aria-hidden', 'false');
         document.documentElement.classList.add('loading');
@@ -391,14 +413,14 @@
       const hide = () => {
         if (gone || !shown) return; gone = true; cancelAnimationFrame(raf);
         hang.style.transition = quiet ? 'none' : 'transform .55s cubic-bezier(.6,0,.8,.3)';
-        hang.style.transform = `translate3d(0,${-innerHeight * 1.2}px,0) rotate(${(a1 * .5).toFixed(3)}rad)`;
+        hang.style.transform = `translate3d(0,${-innerHeight * 1.3}px,0)`;
         idc.classList.add('out');
         document.documentElement.classList.remove('loading');
         setTimeout(() => idc.remove(), quiet ? 0 : 700);
       };
       // Grab and swing: the strap points from its top end towards the pointer
-      const pivot = () => { const r = idc.getBoundingClientRect(); return [r.left + r.width / 2, y]; };
-      const aim = e => { const [px, py] = pivot(); return Math.max(-1, Math.min(1, Math.atan2(px - e.clientX, e.clientY - py) * -1)); };
+      const pivot = () => { const r = idc.getBoundingClientRect(); return [r.left + r.width / 2, y - TOP]; };
+      const aim = e => { const [px, py] = pivot(); return Math.max(-.45, Math.min(.45, Math.atan2(px - e.clientX, e.clientY - py) * -1)); };
       card.addEventListener('pointerdown', e => {
         if (gone) return; drag = { x: e.clientX, y: e.clientY, a: aim(e) - a1, t: performance.now(), prev: a1 }; moved = false;
         card.setPointerCapture(e.pointerId); run();
