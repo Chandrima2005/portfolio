@@ -803,4 +803,7 @@ body,.dark body{background-attachment:scroll}
   .pj-next{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--mut)}
   .pj-next::after{content:"";width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);animation:nudge 1.6s ease-in-out infinite}
 }
-@media (min-width:901px) and (max-height:600px){.pj-next{display:none}}
+/* short laptop screens: dots and text share one line, so the hint always shows */
+@media (min-width:901px) and (max-height:600px){.pj-hint{flex-direction:row;justify-content:center;gap:14px;padding-top:6px}}
+/* the hint on the last project stands out a little more */
+.pj-next.last{color:var(--vio);font-weight:600}

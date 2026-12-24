@@ -183,7 +183,8 @@
       now.textContent = String(i + 1).padStart(2, '0');
       marks.forEach((m, k) => m.setAttribute('aria-current', k === i));
       hintDots.forEach((d, k) => d.classList.toggle('on', k === i));
-      hintNext.textContent = i === n - 1 ? 'Scroll on for experience' : 'Scroll for the next project';
+      hintNext.classList.toggle('last', i === n - 1);
+      hintNext.textContent = i === n - 1 ? 'Keep scrolling: Experience, Education, Skills and Contact' : 'Scroll for the next project';
       panels.forEach((p, k) => p.inert = k !== i);
     }
   };
