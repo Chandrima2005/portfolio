@@ -283,6 +283,64 @@
   });
   label();
 
+  // ---- Experience: a deck of big cards; scrolling throws the top one aside --------
+  // Built from the plain list in the section (kept for short screens).
+  // Only transforms and opacity change while scrolling.
+  {
+    const sec = document.querySelector('.xb'), list = sec && sec.querySelector('.xp-path');
+    if (list) {
+      const R = [...list.children].map(li => ({
+        hue: li.dataset.hue || '#9b7bff', cur: li.classList.contains('here'),
+        when: li.querySelector('.yr').textContent, role: li.querySelector('h3').textContent,
+        org: li.querySelector('.org').textContent, items: li.querySelector('ul').innerHTML
+      }));
+      const n = R.length;
+      const wrap = document.createElement('div');
+      wrap.className = 'dk-wrap'; wrap.setAttribute('aria-hidden', 'true');
+      wrap.innerHTML = `<div class="dk">${R.map((r, i) => `<article class="dk-card" style="--hue:${r.hue}">
+          <div class="dk-a"><p class="dk-when">${r.when}${r.cur ? ' <em>Current</em>' : ''}</p><h3><span class="dk-t1">${r.role}</span><span class="dk-t2">${r.org}</span></h3></div>
+          <ul class="dk-b">${r.items}</ul><span class="dk-no">${i + 1} / ${n}</span></article>`).join('')}</div>
+        <p class="dk-hint"><span class="dk-dots">${R.map(() => '<i></i>').join('')}</span><span class="dk-say">Scroll for the next role</span></p>`;
+      list.after(wrap);
+      const cards = [...wrap.querySelectorAll('.dk-card')], dots = [...wrap.querySelectorAll('.dk-dots i')], say = wrap.querySelector('.dk-say');
+      const tall = matchMedia('(min-height: 520px)');
+      const cl = (v, a, b) => Math.min(b, Math.max(a, v));
+      const hold = s => { const i = Math.floor(s), f = s - i, t = cl((f - .35) / .65, 0, 1); return i + t * t * (3 - 2 * t); };
+      let q = false, cur = -1;
+      const turn = () => {
+        q = false;
+        sec.classList.toggle('on', tall.matches);
+        if (!tall.matches) return;
+        const span = sec.offsetHeight - innerHeight;
+        const x = hold(cl(-sec.getBoundingClientRect().top / (span / (n - 1)), 0, n - 1));
+        cards.forEach((c, i) => {
+          const d = i - x;
+          let tf, op, z;
+          if (d < 0) {          // thrown off to the side
+            const g = cl(-d, 0, 1);
+            tf = `translate3d(${(g * 115).toFixed(2)}%,${(-g * 8).toFixed(2)}%,0) rotate(${(g * 18).toFixed(2)}deg)`; op = 1 - g * .7; z = 30 + i;
+          } else {              // waiting in the pile, slightly fanned
+            const k = Math.min(d, 2);
+            tf = `translate3d(0,${(k * 16).toFixed(2)}px,0) scale(${(1 - k * .045).toFixed(4)}) rotate(${((i % 2 ? 1 : -1) * k * 1.6).toFixed(2)}deg)`;
+            op = d > 2.2 ? 0 : 1; z = 20 - i;
+          }
+          c.style.transform = tf; c.style.opacity = op.toFixed(3); c.style.zIndex = z;
+        });
+        const c = Math.round(x);
+        if (c !== cur) {
+          cur = c; dots.forEach((d, i) => d.classList.toggle('on', i === c));
+          say.textContent = c === n - 1 ? 'Keep scrolling for Education' : 'Scroll for the next role';
+        }
+      };
+      const ask = () => { if (!q) { q = true; requestAnimationFrame(turn); } };
+      sec.style.setProperty('--n', n);
+      addEventListener('scroll', ask, { passive: true });
+      addEventListener('resize', ask);
+      tall.addEventListener('change', ask);
+      turn();
+    }
+  }
+
   // ---- ID card on a lanyard ---------------------------------------------------
   // After the loading screen the card falls in on its strap, tilted, and swings to
   // rest like a real pass. It can be grabbed and swung; a tap (or Escape) sends it
@@ -290,21 +348,25 @@
   {
     const idc = document.getElementById('idc');
     if (idc) {
-      const hang = idc.querySelector('.hang'), card = idc.querySelector('.idcard');
+      const hang = idc.querySelector('.hang'), card = idc.querySelector('.idcard'), strap = idc.querySelector('.strap');
       const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
       let shown = false, gone = false, raf = 0, last = 0;
       // y: drop offset; a1: strap angle; a2: card angle on its clip (radians)
-      let y = 0, vy = 0, a1 = 0, w1 = 0, a2 = 0, w2 = 0, drag = null, moved = false;
+      let y = 0, vy = 0, a1 = 0, w1 = 0, a2 = 0, w2 = 0, ry = 0, wy = 0, drag = null, moved = false;
       const len = () => hang.offsetHeight * .62;
       const draw = () => {
         hang.style.transform = `translate3d(0,${y.toFixed(1)}px,0) rotate(${a1.toFixed(4)}rad)`;
-        const ry = Math.max(-18, Math.min(18, w1 * 9));
-        card.style.transform = `rotate(${a2.toFixed(4)}rad) rotateY(${ry.toFixed(2)}deg)`;
+        const tilt = Math.max(-18, Math.min(18, w1 * 9));
+        card.style.transform = `rotate(${a2.toFixed(4)}rad) rotateY(${(ry + tilt).toFixed(2)}deg)`;
+        // the shine on the card slides as it turns and swings
+        card.style.setProperty('--sx', `${(50 + a1 * 140 + (ry % 360) / 4).toFixed(1)}%`);
+        strap.style.transform = `scaleY(${(1 + Math.max(0, y) / 160).toFixed(3)})`;
       };
       const step = t => {
         const dt = Math.min(.033, (t - (last || t)) / 1000) || .016; last = t;
         if (!drag) {
-          vy += (-190 * y - 15 * vy) * dt; y += vy * dt;
+          vy += (-230 * y - 8 * vy) * dt; y += vy * dt;
+          wy += (-38 * ry - 5.2 * wy) * dt; ry += wy * dt;
           const al1 = -(2600 / len()) * Math.sin(a1) - .9 * w1;
           w1 += al1 * dt; a1 += w1 * dt;
           w2 += (-70 * a2 - 5.5 * w2 - .55 * al1) * dt; a2 += w2 * dt;
@@ -312,14 +374,14 @@
           w2 += (-70 * a2 - 5.5 * w2) * dt; a2 += w2 * dt;
         }
         draw();
-        const still = !drag && Math.abs(y) < .3 && Math.abs(vy) < .3 && Math.abs(a1) < .002 && Math.abs(w1) < .002 && Math.abs(a2) < .002 && Math.abs(w2) < .002;
+        const still = !drag && Math.abs(y) < .3 && Math.abs(vy) < .3 && Math.abs(a1) < .002 && Math.abs(w1) < .002 && Math.abs(a2) < .002 && Math.abs(w2) < .002 && Math.abs(ry) < .05 && Math.abs(wy) < .05;
         raf = still || gone ? 0 : requestAnimationFrame(step);
-        if (still) { y = a1 = a2 = 0; draw(); }
+        if (still) { y = a1 = a2 = ry = 0; draw(); }
       };
       const run = () => { if (!raf && !gone) { last = 0; raf = requestAnimationFrame(step); } };
       const show = () => {
         if (shown) return; shown = true;
-        if (!quiet) { y = -innerHeight * 1.15; a1 = .42; a2 = -.35; }
+        if (!quiet) { y = -innerHeight * 1.15; vy = 900; a1 = .75; a2 = -.5; ry = -85; }
         draw();
         idc.classList.add('in'); idc.setAttribute('aria-hidden', 'false');
         document.documentElement.classList.add('loading');

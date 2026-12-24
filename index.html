@@ -185,29 +185,32 @@
     </div>
   </div>
 </section>
-<!-- EXPERIENCE: three roles on the same path as Education, newest first -->
-<section class="sec" id="experience" aria-labelledby="experienceH">
-  <div class="wrap">
-    <h2 class="sec-h" id="experienceH">Experience</h2>
-    <p class="sec-sub">Research and industry, most recent first.</p>
-    <ol class="path xp-path">
-      <li class="here">
-        <span class="yr">Dec 2025 – Now</span>
+<!-- EXPERIENCE: on tall enough screens js/main.js turns the list below into a deck of
+     big cards; scrolling throws the top card aside to show the next. Otherwise it
+     stays a plain path of cards like Education. -->
+<section class="sec xb" id="experience" aria-labelledby="experienceH">
+  <div class="xb-pin">
+    <div class="wrap">
+      <h2 class="sec-h" id="experienceH">Experience</h2>
+      <p class="sec-sub">Research and industry, most recent first.</p>
+      <ol class="path xp-path">
+      <li class="here" data-hue="#9b7bff">
+        <span class="yr">Dec 2025 – Present</span>
         <div class="step">
           <h3>Junior Data Scientist</h3>
           <p class="org">Calsoft Inc.</p>
           <ul><li>Clean, transform and analyse real-world datasets end to end to support product strategy.</li><li>Build interactive Power BI dashboards and reports used by product teams and stakeholders.</li></ul>
         </div>
       </li>
-      <li>
-        <span class="yr">Jun – Dec 2025</span>
+      <li data-hue="#ff6fa5">
+        <span class="yr">Jun 2025 – Dec 2025</span>
         <div class="step">
           <h3>AI/ML Intern</h3>
           <p class="org">Calsoft Inc.</p>
           <ul><li>Built machine learning, deep learning and LLM-based solutions in Python for exploratory analysis.</li><li>Tested and validated machine learning models and analytics dashboards before their release.</li></ul>
         </div>
       </li>
-      <li>
+      <li data-hue="#e6b04a">
         <span class="yr">Mar 2025 – Jul 2026</span>
         <div class="step">
           <h3>Thesis Researcher</h3>
@@ -215,7 +218,8 @@
           <ul><li>Classified neutron and gamma-ray detector signals using STFT features and an SVM written from scratch.</li><li>Reached up to 100% accuracy on 200 real detector events and built a dashboard that classifies signals in the browser.</li></ul>
         </div>
       </li>
-    </ol>
+      </ol>
+    </div>
   </div>
 </section>
 
