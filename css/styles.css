@@ -928,5 +928,5 @@ body,.dark body{background-attachment:scroll}
 /* deck on short laptops: smaller type so the work fits */
 @media (min-width:761px) and (max-height:680px){.dk-t1{font-size:clamp(30px,4.2vw,50px)}.dk-t2{font-size:22px}.dk-b{font-size:14.5px;line-height:1.5}.dk-b li+li{margin-top:8px}.dk-card{padding:28px 40px}.dk{height:calc(100svh - 72px - 180px)}.xb.on .sec-sub{margin-bottom:12px}}
 
-/* experience cards: a purple-pink tint, different from the project cards */
-.dk-card{background:radial-gradient(70% 80% at 100% 100%,rgba(255,111,165,.32),transparent 65%),radial-gradient(120% 90% at 0% 0%,color-mix(in srgb,var(--hue) 40%,#4a2370),#3b1d60 55%,#4a1c5a);border-color:rgba(255,190,230,.18);box-shadow:0 28px 60px rgba(90,20,90,.3)}
+/* experience cards: pinkish at the top, bluish at the bottom, unlike the project cards */
+.dk-card{background:radial-gradient(90% 60% at 20% 0%,rgba(255,111,165,.35),transparent 70%),radial-gradient(90% 60% at 80% 100%,rgba(70,140,255,.32),transparent 70%),linear-gradient(180deg,#5e1f62 0%,#3a1f63 50%,#1f2a6b 100%);border-color:rgba(220,200,255,.18);box-shadow:0 28px 60px rgba(90,20,90,.3)}
