@@ -374,6 +374,7 @@
         if (c !== cur) {
           cur = c;
           items.forEach((d, i) => d.classList.toggle('on', i === c)); dots.forEach((d, i) => d.classList.toggle('on', i === c));
+          wrap.style.setProperty('--yc', E[c].c);
           say.textContent = c === n - 1 ? 'Keep scrolling for Skills' : 'Scroll to move through the years';
         }
       };

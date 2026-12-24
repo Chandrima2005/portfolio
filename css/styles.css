@@ -985,3 +985,7 @@ body,.dark body{background-attachment:scroll}
 @media (max-width:640px) and (max-height:700px){.ed.on .sec-sub{display:none}.yd-info{min-height:200px}.yd-i h3{font-size:21px}}
 /* the intro fills the first screen on every size, so Projects starts below it */
 .hero{min-height:calc(100svh - 72px);display:flex;flex-direction:column;justify-content:center;box-sizing:border-box}
+
+/* year dial in a box: same background, the border takes the colour of the year shown */
+.ed.on .yd{padding:clamp(20px,3.5vw,40px) clamp(22px,4vw,48px);border:2px solid var(--yc,#6a46f5);border-radius:28px;box-shadow:0 0 0 6px color-mix(in srgb,var(--yc,#6a46f5) 10%,transparent);transition:border-color .35s,box-shadow .35s}
+@media (max-width:640px){.ed.on .yd{padding:18px 18px 16px;border-radius:22px}}
