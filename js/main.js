@@ -283,26 +283,25 @@
   });
   label();
 
-  // ---- Experience: a deck of big cards; scrolling throws the top one aside --------
-  // Built from the plain list in the section (kept for short screens).
-  // Only transforms and opacity change while scrolling.
+  // ---- Experience: zoom. The next role flies in from the distance and the current
+  // one zooms past you as you scroll. Built from the plain list (kept for short
+  // screens). Only transforms, opacity and a light blur change while scrolling.
   {
     const sec = document.querySelector('.xb'), list = sec && sec.querySelector('.xp-path');
     if (list) {
       const R = [...list.children].map(li => ({
-        hue: li.dataset.hue || '#9b7bff', cur: li.classList.contains('here'),
+        hue: li.dataset.hue || '#6a46f5', cur: li.classList.contains('here'),
         when: li.querySelector('.yr').textContent, role: li.querySelector('h3').textContent,
         org: li.querySelector('.org').textContent, items: li.querySelector('ul').innerHTML
       }));
       const n = R.length;
       const wrap = document.createElement('div');
-      wrap.className = 'dk-wrap'; wrap.setAttribute('aria-hidden', 'true');
-      wrap.innerHTML = `<div class="dk">${R.map((r, i) => `<article class="dk-card" style="--hue:${r.hue}">
-          <div class="dk-a"><p class="dk-when">${r.when}${r.cur ? ' <em>Current</em>' : ''}</p><h3><span class="dk-t1">${r.role}</span><span class="dk-t2">${r.org}</span></h3></div>
-          <ul class="dk-b">${r.items}</ul><span class="dk-no">${i + 1} / ${n}</span></article>`).join('')}</div>
-        <p class="dk-hint"><span class="dk-dots">${R.map(() => '<i></i>').join('')}</span><span class="dk-say">Scroll for the next role</span></p>`;
+      wrap.className = 'zm-wrap'; wrap.setAttribute('aria-hidden', 'true');
+      wrap.innerHTML = `<div class="zm">${R.map(r => `<article class="zm-card" style="--c:${r.hue}">
+          <span class="zm-when">${r.when}${r.cur ? ' · Current' : ''}</span><h3>${r.role}</h3><p class="zm-org">${r.org}</p><ul>${r.items}</ul></article>`).join('')}</div>
+        <p class="zm-hint"><span class="zm-dots">${R.map(() => '<i></i>').join('')}</span><span class="zm-say">Scroll to fly to the next role</span></p>`;
       list.after(wrap);
-      const cards = [...wrap.querySelectorAll('.dk-card')], dots = [...wrap.querySelectorAll('.dk-dots i')], say = wrap.querySelector('.dk-say');
+      const cards = [...wrap.querySelectorAll('.zm-card')], dots = [...wrap.querySelectorAll('.zm-dots i')], say = wrap.querySelector('.zm-say');
       const tall = matchMedia('(min-height: 520px)');
       const cl = (v, a, b) => Math.min(b, Math.max(a, v));
       const hold = s => { const i = Math.floor(s), f = s - i, t = cl((f - .35) / .65, 0, 1); return i + t * t * (3 - 2 * t); };
@@ -314,22 +313,18 @@
         const span = sec.offsetHeight - innerHeight;
         const x = hold(cl(-sec.getBoundingClientRect().top / (span / (n - 1)), 0, n - 1));
         cards.forEach((c, i) => {
-          const d = i - x;
-          let tf, op, z;
-          if (d < 0) {          // thrown off to the side
-            const g = cl(-d, 0, 1);
-            tf = `translate3d(${(g * 115).toFixed(2)}%,${(-g * 8).toFixed(2)}%,0) rotate(${(g * 18).toFixed(2)}deg)`; op = 1 - g * .7; z = 30 + i;
-          } else {              // waiting in the pile, slightly fanned
-            const k = Math.min(d, 2);
-            tf = `translate3d(0,${(k * 16).toFixed(2)}px,0) scale(${(1 - k * .045).toFixed(4)}) rotate(${((i % 2 ? 1 : -1) * k * 1.6).toFixed(2)}deg)`;
-            op = d > 2.2 ? 0 : 1; z = 20 - i;
-          }
-          c.style.transform = tf; c.style.opacity = op.toFixed(3); c.style.zIndex = z;
+          const d = i - x;                 // > 0 still far away, < 0 already passed
+          const z = d >= 0 ? -d * 900 : -d * 700, op = d >= 0 ? cl(1 - d * .55, 0, 1) : cl(1 + d * 2.2, 0, 1);
+          c.style.transform = `translate3d(0,${(d >= 0 ? -d * 30 : 0).toFixed(1)}px,${z.toFixed(1)}px)`;
+          c.style.opacity = op.toFixed(3);
+          c.style.zIndex = d < 0 ? 60 : 50 - Math.round(d * 10);
+          c.style.filter = d > .02 ? `blur(${Math.min(4, d * 3).toFixed(1)}px)` : 'none';
+          c.style.visibility = op < .01 ? 'hidden' : '';
         });
         const c = Math.round(x);
         if (c !== cur) {
           cur = c; dots.forEach((d, i) => d.classList.toggle('on', i === c));
-          say.textContent = c === n - 1 ? 'Keep scrolling for Education' : 'Scroll for the next role';
+          say.textContent = c === n - 1 ? 'Keep scrolling for Education' : 'Scroll to fly to the next role';
         }
       };
       const ask = () => { if (!q) { q = true; requestAnimationFrame(turn); } };
