@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=1224j">
+<link rel="stylesheet" href="css/styles.css?v=1225a">
 <!-- the site opens in light mode; dark only if the visitor chose it before -->
 <script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>
 </head>
@@ -102,7 +102,31 @@
       </header>
       <div class="viewport">
         <div class="track" id="track">
-        <article class="panel" id="index" style="--hue:#ff8a4c" aria-roledescription="slide" aria-label="1 of 5">
+        <article class="panel" id="demand-forecast" style="--hue:#34c7b0" aria-roledescription="slide" aria-label="1 of 5">
+        <div class="card-info">
+          <p class="kind">Demand forecasting, data to deployment</p>
+          <h3 aria-label="Retail Demand Forecast"><span class="t1">Demand</span> <span class="t2">Forecast</span></h3>
+          <p class="desc">How many units will a Walmart store sell in the next 28 days, and how much should it order? Pick a store and a product to see the forecast, then choose your risk to get a weekly order plan. Built end to end: SQL features, LightGBM, MLflow, a FastAPI service in Docker and drift monitoring.</p>
+          <p class="go"><a href="https://forecast.chandrima-das.com/" target="_blank" rel="noopener">Open the site</a></p>
+        </div>
+        <div class="card-side">
+          <a class="shot" href="https://forecast.chandrima-das.com/" target="_blank" rel="noopener" aria-label="Open Demand Forecast"><img src="assets/images/demand-forecast.jpg" alt="Screenshot of the demand forecast dashboard"></a>
+          <dl class="facts"><div><dt>Food products</dt><dd>823</dd></div><div><dt>Store error (MAPE)</dt><dd>7%</dd></div><div><dt>Stack</dt><dd>DuckDB, LightGBM, FastAPI</dd></div></dl>
+        </div>
+      </article>
+        <article class="panel" id="construction-copilot" style="--hue:#e6b04a" aria-roledescription="slide" aria-label="2 of 5">
+        <div class="card-info">
+          <p class="kind">LLM agent for CAD drawings</p>
+          <h3 aria-label="Construction Copilot"><span class="t1">Construction</span> <span class="t2">Copilot</span></h3>
+          <p class="desc">Construction and engineering drawings, like DXF files, building plans and circuit diagrams, are hard to read unless you work in that field. Upload a drawing and ask questions in plain English; the assistant reads it and answers.</p>
+          <p class="go"><a href="https://cad.chandrima-das.com/" target="_blank" rel="noopener">Open the site</a></p>
+        </div>
+        <div class="card-side">
+          <a class="shot" href="https://cad.chandrima-das.com/" target="_blank" rel="noopener" aria-label="Open Construction Copilot"><img src="assets/images/construction-copilot.jpg" loading="lazy" alt="Screenshot of Construction Copilot"></a>
+          <dl class="facts"><div><dt>Measurement tools</dt><dd>20</dd></div><div><dt>Retrieval</dt><dd>BM25 + vector</dd></div><div><dt>Runs</dt><dd>Online or offline</dd></div></dl>
+        </div>
+      </article>
+        <article class="panel" id="index" style="--hue:#ff8a4c" aria-roledescription="slide" aria-label="3 of 5">
         <div class="card-info">
           <p class="kind">Physics research with SINP</p>
           <h3 aria-label="Dark Matter Particle Classification"><span class="t1">Dark Matter</span> <span class="t2">Particle Classification</span></h3>
@@ -112,30 +136,6 @@
         <div class="card-side">
           <a class="shot" href="https://neutron-gamma-detector.chandrima-das.com/" target="_blank" rel="noopener" aria-label="Open the Dark Matter Particle Classification dashboard"><img src="assets/images/index-dashboard.jpg" alt="Screenshot of the Dark Matter Particle Classification dashboard" loading="lazy"></a>
           <dl class="facts"><div><dt>Features</dt><dd>512-D STFT</dd></div><div><dt>Data</dt><dd>200 real detector events</dd></div><div><dt>Peak accuracy</dt><dd>100%</dd></div></dl>
-        </div>
-      </article>
-        <article class="panel" id="gradient-atlas" style="--hue:#6d7cff" aria-roledescription="slide" aria-label="2 of 5">
-        <div class="card-info">
-          <p class="kind">Data science learning path</p>
-          <h3 aria-label="Gradient Atlas"><span class="t1">Gradient</span> <span class="t2">Atlas</span></h3>
-          <p class="desc">A complete data science learning path in one place: Python, libraries, machine learning, deep learning and generative AI, from the very start to the end. Read each topic and ask questions, instead of juggling four or five resources.</p>
-          <p class="go"><a href="https://gradient-atlas.chandrima-das.com/" target="_blank" rel="noopener">Open the site</a></p>
-        </div>
-        <div class="card-side">
-          <a class="shot" href="https://gradient-atlas.chandrima-das.com/" target="_blank" rel="noopener" aria-label="Open Gradient Atlas"><img src="assets/images/gradient-atlas.jpg" alt="Screenshot of the Gradient Atlas website" loading="lazy"></a>
-          <dl class="facts"><div><dt>Sections</dt><dd>439 linked</dd></div><div><dt>Flashcards</dt><dd>512</dd></div><div><dt>Quiz questions</dt><dd>665</dd></div></dl>
-        </div>
-      </article>
-        <article class="panel" id="construction-copilot" style="--hue:#e6b04a" aria-roledescription="slide" aria-label="3 of 5">
-        <div class="card-info">
-          <p class="kind">LLM agent for CAD drawings</p>
-          <h3 aria-label="Construction Copilot"><span class="t1">Construction</span> <span class="t2">Copilot</span></h3>
-          <p class="desc">Construction and engineering drawings, like DXF files, building plans and circuit diagrams, are hard to read unless you work in that field. Upload a drawing and ask questions in plain English; the assistant reads it and answers.</p>
-          <p class="go"><a href="https://cad.chandrima-das.com/" target="_blank" rel="noopener">Open the site</a></p>
-        </div>
-        <div class="card-side">
-          <a class="shot" href="https://cad.chandrima-das.com/" target="_blank" rel="noopener" aria-label="Open Construction Copilot"><img src="assets/images/construction-copilot.jpg" alt="Screenshot of Construction Copilot" loading="lazy"></a>
-          <dl class="facts"><div><dt>Measurement tools</dt><dd>20</dd></div><div><dt>Retrieval</dt><dd>BM25 + vector</dd></div><div><dt>Runs</dt><dd>Online or offline</dd></div></dl>
         </div>
       </article>
         <article class="panel" id="marginalia" style="--hue:#ff6fa5" aria-roledescription="slide" aria-label="4 of 5">
@@ -150,16 +150,16 @@
           <dl class="facts"><div><dt>Context</dt><dd>Top 4 passages</dd></div><div><dt>Servers</dt><dd>None to manage</dd></div><div><dt>Embeddings</dt><dd>Gemini</dd></div></dl>
         </div>
       </article>
-        <article class="panel" id="plugged-in" style="--hue:#34c7b0" aria-roledescription="slide" aria-label="5 of 5">
+        <article class="panel" id="gradient-atlas" style="--hue:#6d7cff" aria-roledescription="slide" aria-label="5 of 5">
         <div class="card-info">
-          <p class="kind">Data analytics dashboard</p>
-          <h3 aria-label="Plugged In"><span class="t1">Plugged In</span> <span class="t2">EV dashboard</span></h3>
-          <p class="desc">Washington State publishes a report on its electric vehicles. This dashboard turns that report into simple charts, so anyone can quickly see which EV might be the right one to buy.</p>
-          <p class="go"><a href="https://chandrima2005.github.io/analytics-dashboard-assessment/" target="_blank" rel="noopener">Open the site</a></p>
+          <p class="kind">Data science learning path</p>
+          <h3 aria-label="Gradient Atlas"><span class="t1">Gradient</span> <span class="t2">Atlas</span></h3>
+          <p class="desc">A complete data science learning path in one place: Python, libraries, machine learning, deep learning and generative AI, from the very start to the end. Read each topic and ask questions, instead of juggling four or five resources.</p>
+          <p class="go"><a href="https://gradient-atlas.chandrima-das.com/" target="_blank" rel="noopener">Open the site</a></p>
         </div>
         <div class="card-side">
-          <a class="shot" href="https://chandrima2005.github.io/analytics-dashboard-assessment/" target="_blank" rel="noopener" aria-label="Open Plugged In"><img src="assets/images/plugged-in.jpg" alt="Screenshot of the Plugged In electric vehicle dashboard" loading="lazy"></a>
-          <dl class="facts"><div><dt>Vehicles</dt><dd>50,000</dd></div><div><dt>Hard-coded numbers</dt><dd>None</dd></div><div><dt>Deployments</dt><dd>2 live</dd></div></dl>
+          <a class="shot" href="https://gradient-atlas.chandrima-das.com/" target="_blank" rel="noopener" aria-label="Open Gradient Atlas"><img src="assets/images/gradient-atlas.jpg" alt="Screenshot of the Gradient Atlas website" loading="lazy"></a>
+          <dl class="facts"><div><dt>Sections</dt><dd>439 linked</dd></div><div><dt>Flashcards</dt><dd>512</dd></div><div><dt>Quiz questions</dt><dd>665</dd></div></dl>
         </div>
       </article>
         </div>
@@ -168,11 +168,11 @@
       <div class="scope" aria-label="Projects on the signal">
         <svg id="trace" aria-hidden="true"><path class="trace-dim"/><path class="trace-lit"/><line class="head"/></svg>
         <ol class="marks">
-          <li><button type="button" data-go="0"><span>01</span>Dark Matter</button></li>
-          <li><button type="button" data-go="1"><span>02</span>Gradient Atlas</button></li>
-          <li><button type="button" data-go="2"><span>03</span>Construction Copilot</button></li>
+          <li><button type="button" data-go="0"><span>01</span>Demand Forecast</button></li>
+          <li><button type="button" data-go="1"><span>02</span>Construction Copilot</button></li>
+          <li><button type="button" data-go="2"><span>03</span>Dark Matter</button></li>
           <li><button type="button" data-go="3"><span>04</span>Marginalia</button></li>
-          <li><button type="button" data-go="4"><span>05</span>Plugged In</button></li>
+          <li><button type="button" data-go="4"><span>05</span>Gradient Atlas</button></li>
         </ol>
       </div>
     </div>
@@ -328,6 +328,6 @@
 </footer>
 
 <div class="sbar" aria-hidden="true"><i></i></div>
-<script src="js/main.js?v=1224j"></script>
+<script src="js/main.js?v=1225a"></script>
 </body>
 </html>
